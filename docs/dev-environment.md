@@ -7,7 +7,7 @@ Recorded 1 Nov 2026.
 | CPU | Core i5 12th gen, integrated graphics, no dedicated GPU |
 | RAM | 16 GB (16,108 MB reported by `systeminfo`) |
 | OS | Windows 11 Pro, build 26300 |
-| Free disk (C:) | 19 GB of 203 GB — slightly under the 20 GB target; free some space before installing more SDK images |
+| Free disk (C:) | 19 GB of 203 GB — enough, since testing is on a physical phone (no emulator images) |
 | Flutter | 3.44.6 stable (Dart 3.12.2) |
 
 ## Gradle settings

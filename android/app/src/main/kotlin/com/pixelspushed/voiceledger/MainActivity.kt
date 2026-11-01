@@ -1,4 +1,4 @@
-package com.example.voiceledger
+package com.pixelspushed.voiceledger
 
 import io.flutter.embedding.android.FlutterActivity
 

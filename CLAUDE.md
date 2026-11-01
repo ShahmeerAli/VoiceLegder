@@ -14,7 +14,7 @@ A voice-first ledger for small shops. The owner speaks ("sold 3 shirts, 500 each
 
 ## Dev machine profile (read first)
 
-The owner develops on a **Core i5 12th-gen laptop with integrated graphics, no dedicated GPU, and 16 GB of RAM** (confirmed by the owner). Free disk space is not yet known.
+The owner develops on a **Core i5 12th-gen laptop with integrated graphics, no dedicated GPU, and 16 GB of RAM** (confirmed by the owner). About 19 GB of free disk; the owner says this is enough, so do not raise disk space as a concern.
 
 **First task of the first session:** check free disk space (aim for 20 GB or more free) and the Windows version (Task Manager > Performance, or `systeminfo`) and record them, with the 16 GB of RAM, in `docs/dev-environment.md`. With 16 GB the editor and one build can run together, but still close Android Studio and extra browser tabs during Gradle builds.
 
@@ -249,7 +249,6 @@ Set up a GitHub Actions workflow in week 1 that builds the release AAB in the cl
 - Free-tier limit and launch prices per region.
 - First launch languages after English and Urdu.
 - App name and icon.
-- Android `applicationId` is still `com.example.voiceledger`; Play rejects `com.example`. Change it once the app name is chosen, before the first signed upload.
 
 ### Decisions made during setup (1 Nov 2026)
 
@@ -259,5 +258,6 @@ Set up a GitHub Actions workflow in week 1 that builds the release AAB in the cl
 - Fonts bundled in `assets/fonts/` (SIL OFL): Noto Sans for Latin text, Noto Nastaliq Urdu for Urdu. The theme picks the font by locale (`lib/app/theme.dart`).
 - Removed `cupertino_icons` (Android only in v1).
 - Urdu strings in `lib/l10n/app_ur.arb` are a first draft and need a native speaker review.
+- Package name / application ID: `com.pixelspushed.voiceledger` (chosen by the owner). Do not change it after the first Play upload.
 - Release signing reads `android/key.properties` (git-ignored); without it, release builds use debug keys. CI signs with GitHub secrets (see `.github/workflows/android-release.yml`).
 - Only `RECORD_AUDIO` and `INTERNET` permissions requested; the optional Bluetooth permissions from the `speech_to_text` README are left out.
