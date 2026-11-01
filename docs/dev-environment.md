@@ -23,4 +23,4 @@ Recorded 1 Nov 2026.
 - Test on the real phone over USB debugging. No emulator.
 - Close Android Studio and extra browser tabs during Gradle builds.
 - If memory runs low: `cd android && ./gradlew --stop`.
-- Release AABs are built by GitHub Actions (`.github/workflows/android-release.yml`), not locally.
+- Release AABs are built locally: `flutter build appbundle --release` (needs `android/key.properties` for real signing).

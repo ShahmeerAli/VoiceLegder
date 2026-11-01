@@ -25,7 +25,7 @@ The owner develops on a **Core i5 12th-gen laptop with integrated graphics, no d
 - Flutter's official docs give no RAM floor. Community advice is 8 GB minimum and 16 GB ideal, so the owner's RAM is fine. We still avoid the emulator because the laptop has no dedicated GPU. Plan for 10 GB or more of free disk for the SDK, Android tools, and caches.
 - Claude Code needs only 4 GB+ of RAM. Install it natively on Windows; avoid WSL.
 - In `android/gradle.properties`, start with `org.gradle.jvmargs=-Xmx2g` and `org.gradle.caching=true`. Measure the first build time, record it in `docs/dev-environment.md`, and adjust only if builds fail from memory.
-- Local builds are for debugging (`flutter run`, with hot reload for UI work). **Set up a GitHub Actions workflow in week 1** that builds the signed release AAB in the cloud. Do not depend on the laptop for release builds.
+- All builds run locally on the laptop: debug with `flutter run` on the physical phone (hot reload for UI work), and the signed release AAB with `flutter build appbundle --release`. No cloud build service.
 - Avoid `flutter clean` unless something is truly broken. Run `build_runner` once per schema change (`build`), not `watch`, unless actively editing tables.
 - Keep the backend dev loop light: a local serverless dev server, no containers.
 
@@ -59,7 +59,7 @@ The owner develops on a **Core i5 12th-gen laptop with integrated graphics, no d
 | i18n | Flutter `gen-l10n` with ARB files | No hardcoded UI strings |
 | Sharing | `share_plus`, `url_launcher` | WhatsApp reminders via share or `wa.me` link |
 | Purchases | `in_app_purchase` (Google Play Billing) | Subscription |
-| HTTP | `dio` or `http` | Talks only to our proxy |
+| HTTP | `dio` | Talks only to our proxy |
 | Tests | `flutter_test`, `mocktail` | |
 | Lint | `flutter_lints` | Zero warnings |
 
@@ -207,7 +207,7 @@ A thin serverless function. Pick a host with a simple free tier (for example a C
 
 ## 14. Milestones (4 weeks from 6 Oct 2026)
 
-- **Day 0-1:** environment check (write `docs/dev-environment.md`), install the tools, confirm a hello-world build runs on the owner's phone, and set up the cloud build workflow.
+- **Day 0-1:** environment check (write `docs/dev-environment.md`), install the tools, and confirm a hello-world build runs on the owner's phone.
 - **Week 1:** Project scaffold, drift schema, ledger math with tests, capture screen, mocked parser, confirm card, entry list. Runs on the owner's phone.
 - **Week 2:** Parties and balances, daily summary, WhatsApp reminder, offline queue, UI localization (English, Urdu, plus one more), settings and CSV export.
 - **Week 3:** Backend proxy with the real parser, quotas, paywall and Play Billing (sandbox), test with 5 real shopkeepers, fix the top issues.
@@ -225,7 +225,7 @@ flutter run -d <android-device-id>                         # physical phone over
 flutter build appbundle --release                          # signed AAB for Play
 ```
 
-Set up a GitHub Actions workflow in week 1 that builds the release AAB in the cloud and publishes it as a downloadable artifact. Local builds are for debugging only.
+Release AABs are built locally. Close other heavy apps first; stop the Gradle daemon afterwards if memory is tight.
 
 ## 16. Testing and definition of done
 
@@ -252,12 +252,13 @@ Set up a GitHub Actions workflow in week 1 that builds the release AAB in the cl
 
 ### Decisions made during setup (1 Nov 2026)
 
-- HTTP client: `http` (simpler than `dio`; we only call one proxy endpoint).
+- HTTP client: `dio` (chosen by the owner).
 - Added `connectivity_plus` to know when to retry `pending_parse` entries.
 - Database: `drift` + `drift_flutter` (handles SQLite setup and the file path).
 - Fonts bundled in `assets/fonts/` (SIL OFL): Noto Sans for Latin text, Noto Nastaliq Urdu for Urdu. The theme picks the font by locale (`lib/app/theme.dart`).
 - Removed `cupertino_icons` (Android only in v1).
 - Urdu strings in `lib/l10n/app_ur.arb` are a first draft and need a native speaker review.
 - Package name / application ID: `com.pixelspushed.voiceledger` (chosen by the owner). Do not change it after the first Play upload.
-- Release signing reads `android/key.properties` (git-ignored); without it, release builds use debug keys. CI signs with GitHub secrets (see `.github/workflows/android-release.yml`).
+- No CI / GitHub Actions build: the owner builds and tests on the physical phone.
+- Release signing reads `android/key.properties` (git-ignored); without it, release builds use debug keys.
 - Only `RECORD_AUDIO` and `INTERNET` permissions requested; the optional Bluetooth permissions from the `speech_to_text` README are left out.
