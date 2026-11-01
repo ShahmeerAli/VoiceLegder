@@ -1,0 +1,13 @@
+{
+  "@@locale": "en",
+  "appTitle": "VoiceLedger",
+  "@appTitle": {"description": "App name shown in the title bar and task switcher."},
+  "todayTotal": "Today's sales",
+  "@todayTotal": {"description": "Label above the total sales amount for today."},
+  "tapToSpeak": "Tap to speak",
+  "@tapToSpeak": {"description": "Label under the big microphone button."},
+  "typeInstead": "Type instead",
+  "@typeInstead": {"description": "Button to enter an entry by typing instead of voice."},
+  "noEntriesYet": "No entries yet. Tap the mic and say what you sold.",
+  "@noEntriesYet": {"description": "Shown on the home screen when the ledger is empty."}
+}

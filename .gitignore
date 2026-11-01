@@ -43,3 +43,14 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Secrets and signing (never commit)
+*.jks
+*.keystore
+android/key.properties
+.env
+.env.*
+!.env.example
+
+# Generated localizations
+lib/l10n/app_localizations*.dart

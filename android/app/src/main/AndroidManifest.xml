@@ -1,6 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Microphone for voice entries; asked only when the owner first taps the mic. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Sending transcripts to our parser proxy. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="voiceledger"
+        android:label="VoiceLedger"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
@@ -40,6 +44,15 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- speech_to_text: find the device's speech recognizer. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <!-- url_launcher: open wa.me reminder links. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW"/>
+            <data android:scheme="https"/>
         </intent>
     </queries>
 </manifest>

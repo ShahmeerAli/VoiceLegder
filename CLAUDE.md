@@ -249,3 +249,15 @@ Set up a GitHub Actions workflow in week 1 that builds the release AAB in the cl
 - Free-tier limit and launch prices per region.
 - First launch languages after English and Urdu.
 - App name and icon.
+- Android `applicationId` is still `com.example.voiceledger`; Play rejects `com.example`. Change it once the app name is chosen, before the first signed upload.
+
+### Decisions made during setup (1 Nov 2026)
+
+- HTTP client: `http` (simpler than `dio`; we only call one proxy endpoint).
+- Added `connectivity_plus` to know when to retry `pending_parse` entries.
+- Database: `drift` + `drift_flutter` (handles SQLite setup and the file path).
+- Fonts bundled in `assets/fonts/` (SIL OFL): Noto Sans for Latin text, Noto Nastaliq Urdu for Urdu. The theme picks the font by locale (`lib/app/theme.dart`).
+- Removed `cupertino_icons` (Android only in v1).
+- Urdu strings in `lib/l10n/app_ur.arb` are a first draft and need a native speaker review.
+- Release signing reads `android/key.properties` (git-ignored); without it, release builds use debug keys. CI signs with GitHub secrets (see `.github/workflows/android-release.yml`).
+- Only `RECORD_AUDIO` and `INTERNET` permissions requested; the optional Bluetooth permissions from the `speech_to_text` README are left out.
