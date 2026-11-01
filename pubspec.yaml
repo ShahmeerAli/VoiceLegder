@@ -46,7 +46,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   dio: ^5.11.1
-
+  remixicon: ^4.9.3
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -70,15 +70,20 @@ flutter:
   generate: true
 
   # Fonts are bundled so text looks the same on every phone, offline.
-  # Licensed under the SIL Open Font License (assets/fonts/OFL.txt).
+  # All are SIL Open Font License; licence texts are in assets/fonts/.
   fonts:
-    - family: NotoSans
+    - family: PlusJakartaSans
       fonts:
-        - asset: assets/fonts/NotoSans-Regular.ttf
-        - asset: assets/fonts/NotoSans-Medium.ttf
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
           weight: 500
-        - asset: assets/fonts/NotoSans-Bold.ttf
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
           weight: 700
+    - family: InstrumentSerif
+      fonts:
+        - asset: assets/fonts/InstrumentSerif-Regular.ttf
     - family: NotoNastaliqUrdu
       fonts:
         - asset: assets/fonts/NotoNastaliqUrdu-Regular.ttf

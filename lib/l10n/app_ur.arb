@@ -1,8 +1,15 @@
 {
   "@@locale": "ur",
   "appTitle": "VoiceLedger",
+  "homeHeadline": "آج آپ کی دکان",
   "todayTotal": "آج کی فروخت",
+  "cashIn": "نقد وصولی",
+  "expenses": "اخراجات",
+  "owedToYou": "ادھار باقی",
+  "latestEntries": "تازہ اندراجات",
   "tapToSpeak": "بولنے کے لیے دبائیں",
+  "speakHint": "بتائیں کیا بیچا، خرچ کیا یا ادھار دیا۔",
   "typeInstead": "لکھ کر درج کریں",
-  "noEntriesYet": "ابھی کوئی اندراج نہیں۔ مائیک دبائیں اور بتائیں کیا بیچا۔"
+  "noEntriesYet": "ابھی کوئی اندراج نہیں۔ مائیک دبائیں اور بتائیں کیا بیچا۔",
+  "exampleHint": "مثلاً: 3 قمیضیں بیچیں، 500 کی ایک"
 }

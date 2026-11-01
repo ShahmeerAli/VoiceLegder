@@ -200,6 +200,14 @@ A thin serverless function. Pick a host with a simple free tier (for example a C
 - Support right-to-left languages from the start (Urdu, Arabic).
 - Copy is short, plain, and kind. No jargon.
 
+### Theme rules
+
+- All colours come from `lib/app/theme/app_colors.dart`. Read them in widgets with `context.colors.<name>`. Never write `Color(...)` or `Colors.*` in feature code; add a semantic colour to `AppColors` instead (light and dark values).
+- Text styles: `context.text.*` (Material) and `context.textStyles.amountHero / amount / eyebrow`. Spacing, radii, sizes and motion come from `app_tokens.dart` (`AppSpace`, `AppRadius`, `AppSize`, `AppMotion`).
+- Shared building blocks live in `lib/app/widgets/`: `BezelCard` (layered card), `PillButton` (icon in its own circle), `MicButton`, `EyebrowTag`, `AmountText`, `StaggeredReveal`, `PressScale`.
+- Motion is transform and opacity only, with one controller per screen, and turns off when the phone asks for reduced motion. No blur effects.
+- Never letter-space Urdu text; it breaks the joined letters.
+
 ## 13. Localization
 
 - UI languages for launch: English plus the languages we can have a native speaker review. Add Urdu first, then pick from Bengali, Indonesian, Swahili, Hindi, Spanish, Portuguese, Arabic.
@@ -255,7 +263,9 @@ Release AABs are built locally. Close other heavy apps first; stop the Gradle da
 - HTTP client: `dio` (chosen by the owner).
 - Added `connectivity_plus` to know when to retry `pending_parse` entries.
 - Database: `drift` + `drift_flutter` (handles SQLite setup and the file path).
-- Fonts bundled in `assets/fonts/` (SIL OFL): Noto Sans for Latin text, Noto Nastaliq Urdu for Urdu. The theme picks the font by locale (`lib/app/theme.dart`).
+- Fonts bundled in `assets/fonts/` (SIL OFL): Plus Jakarta Sans (UI text), Instrument Serif (money amounts), Noto Nastaliq Urdu (Urdu). The theme picks the font by locale.
+- Icons: `remixicon` (Remix Line style; `_fill` only for the mic). `phosphor_flutter` was tried but does not compile on Flutter 3.44 (unmaintained since 2024).
+- Visual direction: "editorial luxury". Warm ivory and espresso ink, a deep emerald hero card, brass details, and serif numerals. Dark mode follows the phone setting.
 - Removed `cupertino_icons` (Android only in v1).
 - Urdu strings in `lib/l10n/app_ur.arb` are a first draft and need a native speaker review.
 - Package name / application ID: `com.pixelspushed.voiceledger` (chosen by the owner). Do not change it after the first Play upload.

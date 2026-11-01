@@ -1,41 +1,119 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:intl/intl.dart';
 
+import '../../app/providers.dart';
+import '../../app/theme/app_theme.dart';
+import '../../app/widgets/widgets.dart';
 import '../../l10n/app_localizations.dart';
+import 'widgets/capture_dock.dart';
+import 'widgets/empty_ledger.dart';
+import 'widgets/today_card.dart';
 
-/// Main screen: today's total, the mic button, and the latest entries.
-/// Placeholder until the capture flow is built in week 1.
-class HomeScreen extends StatelessWidget {
+/// Main screen: today's totals, the latest entries, and the capture dock.
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _reveal = AnimationController(
+    vsync: this,
+    duration: AppMotion.reveal,
+  );
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _reveal.value = 1;
+    } else {
+      _reveal.forward();
+    }
+  }
+
+  @override
+  void dispose() {
+    _reveal.dispose();
+    super.dispose();
+  }
+
+  Widget _reveals(int index, Widget child) =>
+      StaggeredReveal(animation: _reveal, index: index, child: child);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
+    final currency = ref.watch(currencyCodeProvider);
+    final locale = Localizations.localeOf(context).toLanguageTag();
+    final date = DateFormat.MMMEd(locale).format(DateTime.now());
+
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.appTitle)),
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            children: [
-              Text(l10n.todayTotal, style: theme.textTheme.titleMedium),
-              Text('0', style: theme.textTheme.displayMedium),
-              const Spacer(),
-              Text(l10n.noEntriesYet, textAlign: TextAlign.center),
-              const Spacer(),
-              SizedBox.square(
-                dimension: 96,
-                child: FilledButton(
-                  onPressed: null,
-                  style: FilledButton.styleFrom(shape: const CircleBorder()),
-                  child: const Icon(Icons.mic, size: 48),
+        bottom: false,
+        child: Column(
+          children: [
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpace.screen,
+                  AppSpace.xl,
+                  AppSpace.screen,
+                  AppSpace.xxl,
+                ),
+                children: [
+                  _reveals(
+                    0,
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: EyebrowTag(text: date),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.lg),
+                  _reveals(
+                    1,
+                    Text(l10n.homeHeadline, style: context.text.headlineLarge),
+                  ),
+                  const SizedBox(height: AppSpace.xl),
+                  _reveals(
+                    2,
+                    TodayCard(
+                      currencyCode: currency,
+                      salesMinor: 0,
+                      cashInMinor: 0,
+                      expensesMinor: 0,
+                      owedMinor: 0,
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.xxxl),
+                  _reveals(
+                    3,
+                    Text(l10n.latestEntries, style: context.text.titleLarge),
+                  ),
+                  const SizedBox(height: AppSpace.lg),
+                  _reveals(4, const EmptyLedger()),
+                ],
+              ),
+            ),
+            _reveals(
+              5,
+              SafeArea(
+                top: false,
+                minimum: const EdgeInsets.only(bottom: AppSpace.md),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
+                  // Speech and typing are wired up in the capture milestone.
+                  child: CaptureDock(onSpeak: () {}, onType: () {}),
                 ),
               ),
-              const SizedBox(height: 8),
-              Text(l10n.tapToSpeak, style: theme.textTheme.titleMedium),
-              TextButton(onPressed: null, child: Text(l10n.typeInstead)),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

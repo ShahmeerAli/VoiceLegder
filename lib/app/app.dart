@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import '../l10n/app_localizations.dart';
 import 'router.dart';
-import 'theme.dart';
+import 'theme/app_theme.dart';
 
 class VoiceLedgerApp extends StatelessWidget {
   const VoiceLedgerApp({super.key});
@@ -13,6 +14,7 @@ class VoiceLedgerApp extends StatelessWidget {
     return MaterialApp.router(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       routerConfig: appRouter,
+      debugShowCheckedModeBanner: false,
       localizationsDelegates: const [
         AppLocalizations.delegate,
         GlobalMaterialLocalizations.delegate,
@@ -21,9 +23,17 @@ class VoiceLedgerApp extends StatelessWidget {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       builder: (context, child) {
-        // Pick the font for the active script. Urdu uses Nastaliq.
-        final locale = Localizations.localeOf(context);
-        return Theme(data: buildTheme(locale), child: child!);
+        // The theme depends on the script (Urdu uses Nastaliq) and on the
+        // phone's light/dark setting, so it is built here.
+        final brightness = MediaQuery.platformBrightnessOf(context);
+        final theme = AppTheme.build(
+          brightness: brightness,
+          locale: Localizations.localeOf(context),
+        );
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.overlayStyle(brightness),
+          child: AnimatedTheme(data: theme, child: child!),
+        );
       },
     );
   }
