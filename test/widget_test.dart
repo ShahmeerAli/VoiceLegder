@@ -1,27 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:voiceledger/app/app.dart';
 import 'package:voiceledger/app/theme/app_theme.dart';
 
-Future<void> pumpApp(
-  WidgetTester tester, {
-  Locale? locale,
-  Brightness brightness = Brightness.light,
-  double textScale = 1,
-}) async {
-  tester.view.physicalSize = const Size(1080, 2400);
-  tester.view.devicePixelRatio = 2.625;
-  tester.platformDispatcher.platformBrightnessTestValue = brightness;
-  tester.platformDispatcher.textScaleFactorTestValue = textScale;
-  if (locale != null) tester.platformDispatcher.localesTestValue = [locale];
-  addTearDown(tester.view.reset);
-  addTearDown(tester.platformDispatcher.clearAllTestValues);
-
-  await tester.pumpWidget(const ProviderScope(child: VoiceLedgerApp()));
-  await tester.pumpAndSettle();
-}
+import 'helpers.dart';
 
 void main() {
   testWidgets('home screen shows totals and the mic prompt', (tester) async {
@@ -44,6 +26,17 @@ void main() {
 
     final context = tester.element(find.text('Tap to speak'));
     expect(context.colors.canvas, AppColors.dark.canvas);
+  });
+
+  testWidgets('saved light mode overrides a dark phone', (tester) async {
+    await pumpApp(
+      tester,
+      brightness: Brightness.dark,
+      prefs: {'theme_mode': 'light'},
+    );
+
+    final context = tester.element(find.text('Tap to speak'));
+    expect(context.colors.canvas, AppColors.light.canvas);
   });
 
   testWidgets('large system text does not overflow', (tester) async {

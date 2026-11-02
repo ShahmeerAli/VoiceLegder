@@ -47,6 +47,8 @@ dependencies:
     sdk: flutter
   dio: ^5.11.1
   remixicon: ^4.9.3
+  shared_preferences: ^2.5.6
+  package_info_plus: ^10.2.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -68,6 +70,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+
+  assets:
+    - assets/legal/
 
   # Fonts are bundled so text looks the same on every phone, offline.
   # All are SIL Open Font License; licence texts are in assets/fonts/.

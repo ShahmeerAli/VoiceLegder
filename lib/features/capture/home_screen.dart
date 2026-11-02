@@ -1,11 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:remixicon/remixicon.dart';
 
-import '../../app/providers.dart';
+import '../../app/router.dart';
 import '../../app/theme/app_theme.dart';
 import '../../app/widgets/widgets.dart';
 import '../../l10n/app_localizations.dart';
+import '../settings/settings_controller.dart';
 import 'widgets/capture_dock.dart';
 import 'widgets/empty_ledger.dart';
 import 'widgets/today_card.dart';
@@ -70,9 +73,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                 children: [
                   _reveals(
                     0,
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: EyebrowTag(text: date),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: EyebrowTag(text: date),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpace.md),
+                        RoundIconButton(
+                          icon: RemixIcons.settings_3_line,
+                          tooltip: l10n.settingsTitle,
+                          onPressed: () => context.push(AppRoutes.settings),
+                        ),
+                      ],
                     ),
                   ),
                   const SizedBox(height: AppSpace.lg),

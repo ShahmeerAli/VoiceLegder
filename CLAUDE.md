@@ -70,21 +70,24 @@ Before adding a package, check its latest version, maintenance status, and Andro
 ```
 lib/
   main.dart
-  app/                  # router, theme, locale, providers wiring
+  app/                  # router, theme, providers wiring, shared widgets (app/widgets)
   core/                 # money, dates, result types, logging, config
   data/
     db/                 # drift tables, DAOs, migrations
+    prefs/              # SettingsStore (shared_preferences)
     parser/             # ParserClient (HTTP), local fallback parser
     speech/             # SpeechService wrapper (interface + Android impl)
     billing/            # PurchaseService wrapper
   domain/               # entities, ledger math, use cases
   features/
+    onboarding/         # first-launch welcome: language, currency, consent
+    legal/              # privacy policy and terms screens (text in assets/legal/)
     capture/            # mic button, live transcript, typed fallback
     confirm/            # confirmation card (edit / approve / discard)
     ledger/             # entry list, filters, undo
     parties/            # customers, balances, WhatsApp reminder
     summary/            # daily and weekly totals
-    settings/           # language, currency, backup export
+    settings/           # language, currency, appearance, legal links, version, backup export
     paywall/            # free-tier limit, subscribe
   l10n/                 # app_en.arb, app_ur.arb, ...
 test/
@@ -257,6 +260,8 @@ Release AABs are built locally. Close other heavy apps first; stop the Gradle da
 - Free-tier limit and launch prices per region.
 - First launch languages after English and Urdu.
 - App name and icon.
+- **Before publishing:** fill `lib/core/config/app_info.dart`: support email (currently empty, which hides the contact line), publisher name (assumed "Pixels Pushed" from the package name), governing law (assumed Pakistan).
+- Have the privacy policy and terms (`assets/legal/`) reviewed, host them publicly for the Play Console URL, and decide whether to translate them (the Urdu app shows the English text with a notice).
 
 ### Decisions made during setup (1 Nov 2026)
 
@@ -272,3 +277,11 @@ Release AABs are built locally. Close other heavy apps first; stop the Gradle da
 - No CI / GitHub Actions build: the owner builds and tests on the physical phone.
 - Release signing reads `android/key.properties` (git-ignored); without it, release builds use debug keys.
 - Only `RECORD_AUDIO` and `INTERNET` permissions requested; the optional Bluetooth permissions from the `speech_to_text` README are left out.
+
+### Decisions made 2 Nov 2026
+
+- First launch opens a single welcome screen: the language switch comes first (before any text), then currency (guessed from the phone's country), a plain disclosure that entry text goes to our server, and consent to the terms. Settings are stored with `shared_preferences`.
+- Legal text lives in `assets/legal/<doc>_<lang>.md` with `{{tokens}}` filled from `AppInfo`; a tiny built-in renderer shows it (no markdown package). Missing translations fall back to English. Play Store notes are in `docs/play-store-data-safety.md`.
+- Appearance setting: Same as phone / Light / Dark. Light is suggested for bright shops.
+- The mic gives a firm haptic tap. Android launch and Android 12+ splash colours match the app canvas (no white flash).
+- Currency names are shown in English under the code and symbol (data, not UI copy).

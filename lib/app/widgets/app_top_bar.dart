@@ -1,0 +1,33 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:remixicon/remixicon.dart';
+
+import '../../l10n/app_localizations.dart';
+import '../theme/app_theme.dart';
+import 'round_icon_button.dart';
+
+/// Header for inner screens: a large back button and the screen title.
+class AppTopBar extends StatelessWidget {
+  const AppTopBar({super.key, required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        RoundIconButton(
+          icon: directional(
+            context,
+            RemixIcons.arrow_left_line,
+            RemixIcons.arrow_right_line,
+          ),
+          tooltip: AppLocalizations.of(context).back,
+          onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+        ),
+        const SizedBox(width: AppSpace.lg),
+        Expanded(child: Text(title, style: context.text.headlineSmall)),
+      ],
+    );
+  }
+}

@@ -1,7 +1,10 @@
 export 'amount_text.dart';
+export 'app_top_bar.dart';
 export 'bezel_card.dart';
 export 'eyebrow_tag.dart';
 export 'mic_button.dart';
+export 'option_sheet.dart';
 export 'pill_button.dart';
 export 'press_scale.dart';
+export 'round_icon_button.dart';
 export 'staggered_reveal.dart';

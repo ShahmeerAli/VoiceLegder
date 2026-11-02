@@ -1,27 +1,163 @@
 {
   "@@locale": "en",
   "appTitle": "VoiceLedger",
-  "@appTitle": {"description": "App name shown in the title bar and task switcher."},
+  "@appTitle": {
+    "description": "App name shown in the title bar and task switcher."
+  },
   "homeHeadline": "Your shop, today",
-  "@homeHeadline": {"description": "Large heading at the top of the home screen."},
+  "@homeHeadline": {
+    "description": "Large heading at the top of the home screen."
+  },
   "todayTotal": "Today's sales",
-  "@todayTotal": {"description": "Label above the total sales amount for today."},
+  "@todayTotal": {
+    "description": "Label above the total sales amount for today."
+  },
   "cashIn": "Cash in",
-  "@cashIn": {"description": "Money received today: paid sales plus payments from customers."},
+  "@cashIn": {
+    "description": "Money received today: paid sales plus payments from customers."
+  },
   "expenses": "Expenses",
-  "@expenses": {"description": "Money spent today."},
+  "@expenses": {
+    "description": "Money spent today."
+  },
   "owedToYou": "Owed to you",
-  "@owedToYou": {"description": "Total that customers still owe the shop."},
+  "@owedToYou": {
+    "description": "Total that customers still owe the shop."
+  },
   "latestEntries": "Latest entries",
-  "@latestEntries": {"description": "Heading above the list of recent ledger entries."},
+  "@latestEntries": {
+    "description": "Heading above the list of recent ledger entries."
+  },
   "tapToSpeak": "Tap to speak",
-  "@tapToSpeak": {"description": "Label next to the big microphone button."},
+  "@tapToSpeak": {
+    "description": "Label next to the big microphone button."
+  },
   "speakHint": "Say what you sold, spent, or lent.",
-  "@speakHint": {"description": "Short hint under 'Tap to speak'."},
+  "@speakHint": {
+    "description": "Short hint under 'Tap to speak'."
+  },
   "typeInstead": "Type instead",
-  "@typeInstead": {"description": "Button to enter an entry by typing instead of voice."},
+  "@typeInstead": {
+    "description": "Button to enter an entry by typing instead of voice."
+  },
   "noEntriesYet": "No entries yet. Tap the mic and say what you sold.",
-  "@noEntriesYet": {"description": "Shown on the home screen when the ledger is empty."},
+  "@noEntriesYet": {
+    "description": "Shown on the home screen when the ledger is empty."
+  },
   "exampleHint": "Try: “Sold 3 shirts, 500 each”",
-  "@exampleHint": {"description": "Example of something the owner can say."}
+  "@exampleHint": {
+    "description": "Example of something the owner can say."
+  },
+  "settingsTitle": "Settings",
+  "@settingsTitle": {
+    "description": "Title of the settings screen and tooltip of the settings button."
+  },
+  "sectionShop": "Shop",
+  "@sectionShop": {
+    "description": "Settings group for language, currency and appearance."
+  },
+  "sectionLegal": "Legal",
+  "@sectionLegal": {
+    "description": "Settings group for the privacy policy and terms."
+  },
+  "sectionAbout": "About",
+  "@sectionAbout": {
+    "description": "Settings group for app version and support."
+  },
+  "language": "Language",
+  "@language": {
+    "description": "Setting and picker title for the app language."
+  },
+  "phoneLanguage": "Same as phone",
+  "@phoneLanguage": {
+    "description": "Language option: follow the phone's language."
+  },
+  "currency": "Currency",
+  "@currency": {
+    "description": "Setting and picker title for the shop currency."
+  },
+  "appearance": "Appearance",
+  "@appearance": {
+    "description": "Setting for light or dark colours."
+  },
+  "themeSystem": "Same as phone",
+  "@themeSystem": {
+    "description": "Appearance option: follow the phone's light/dark setting."
+  },
+  "themeLight": "Light",
+  "@themeLight": {
+    "description": "Appearance option: light colours."
+  },
+  "themeLightHint": "Easiest to read in bright light",
+  "@themeLightHint": {
+    "description": "Hint under the Light option."
+  },
+  "themeDark": "Dark",
+  "@themeDark": {
+    "description": "Appearance option: dark colours."
+  },
+  "privacyPolicy": "Privacy policy",
+  "@privacyPolicy": {
+    "description": "Title of the privacy policy page and links to it."
+  },
+  "termsOfService": "Terms of service",
+  "@termsOfService": {
+    "description": "Title of the terms of service page and links to it."
+  },
+  "version": "Version",
+  "@version": {
+    "description": "Settings row showing the app version."
+  },
+  "contactSupport": "Contact support",
+  "@contactSupport": {
+    "description": "Settings row that opens an email to support."
+  },
+  "recordsStayOnPhone": "Your records stay on your phone.",
+  "@recordsStayOnPhone": {
+    "description": "Reassurance that ledger data is stored only on the device."
+  },
+  "back": "Back",
+  "@back": {
+    "description": "Tooltip of the back button."
+  },
+  "welcomeEyebrow": "Welcome",
+  "@welcomeEyebrow": {
+    "description": "Small tag above the welcome title."
+  },
+  "welcomeTitle": "Speak your sales. We keep the book.",
+  "@welcomeTitle": {
+    "description": "Main heading on the first-launch screen."
+  },
+  "welcomeSubtitle": "A simple ledger for your shop. Little typing, no account.",
+  "@welcomeSubtitle": {
+    "description": "Text under the welcome heading."
+  },
+  "welcomeFeatureSpeak": "Say what happened, like you would tell a friend.",
+  "@welcomeFeatureSpeak": {
+    "description": "Welcome feature: speak entries naturally."
+  },
+  "welcomeFeatureConfirm": "Check it and save with one tap.",
+  "@welcomeFeatureConfirm": {
+    "description": "Welcome feature: confirm each entry."
+  },
+  "welcomeDataNotice": "When you're online, the text of what you say is sent to our server to understand it. We never store your voice.",
+  "@welcomeDataNotice": {
+    "description": "Up-front disclosure of what data leaves the phone."
+  },
+  "consentText": "By continuing, you agree to our Terms of service and Privacy policy.",
+  "@consentText": {
+    "description": "Consent line above the Get started button."
+  },
+  "getStarted": "Get started",
+  "@getStarted": {
+    "description": "Button that finishes the welcome screen."
+  },
+  "legalEnglishOnly": "This page is in English for now.",
+  "@legalEnglishOnly": {
+    "description": "Shown when a legal page has no translation yet."
+  },
+  "loadFailed": "Could not open this page. Please try again.",
+  "@loadFailed": {
+    "description": "Error when a page fails to load."
+  }
 }

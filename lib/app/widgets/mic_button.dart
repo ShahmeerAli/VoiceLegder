@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:remixicon/remixicon.dart';
 
 import '../theme/app_theme.dart';
@@ -51,7 +52,13 @@ class MicButton extends StatelessWidget {
               shape: const CircleBorder(),
               clipBehavior: Clip.antiAlias,
               child: InkWell(
-                onTap: onPressed,
+                onTap: onPressed == null
+                    ? null
+                    : () {
+                        // A firm tap the owner can feel in a noisy shop.
+                        HapticFeedback.mediumImpact();
+                        onPressed!();
+                      },
                 child: SizedBox.square(
                   dimension: size,
                   child: Icon(

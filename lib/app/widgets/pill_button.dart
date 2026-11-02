@@ -15,6 +15,7 @@ class PillButton extends StatelessWidget {
     required this.onPressed,
     this.variant = PillVariant.primary,
     this.compact = false,
+    this.expand = false,
   });
 
   final String label;
@@ -24,6 +25,9 @@ class PillButton extends StatelessWidget {
 
   /// Smaller height for secondary actions inside cards. Still >= 48 dp.
   final bool compact;
+
+  /// Fill the available width, label at the start and icon at the end.
+  final bool expand;
 
   @override
   Widget build(BuildContext context) {
@@ -57,9 +61,10 @@ class PillButton extends StatelessWidget {
                 bottom: AppSpace.xs,
               ),
               child: Row(
-                mainAxisSize: MainAxisSize.min,
+                mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                 children: [
                   Flexible(
+                    fit: expand ? FlexFit.tight : FlexFit.loose,
                     child: Text(
                       label,
                       style: context.text.labelLarge?.copyWith(
