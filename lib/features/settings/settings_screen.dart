@@ -45,6 +45,12 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => pickLanguage(context, ref),
                 ),
                 SettingsRow(
+                  icon: RemixIcons.mic_line,
+                  title: l10n.speechLanguage,
+                  value: speechLabel(l10n, settings.speechLocale),
+                  onTap: () => pickSpeechLanguage(context, ref),
+                ),
+                SettingsRow(
                   icon: RemixIcons.coins_line,
                   title: l10n.currency,
                   value: currencyLabel(settings.currencyCode),

@@ -11,6 +11,8 @@ class SettingsStore {
   static const _currency = 'currency_code';
   static const _theme = 'theme_mode';
   static const _onboarded = 'onboarded';
+  static const _speechLocale = 'speech_locale';
+  static const _micExplained = 'mic_explained';
 
   /// Null means "follow the phone's language".
   String? get languageCode => _prefs.getString(_language);
@@ -34,4 +36,16 @@ class SettingsStore {
   bool get onboarded => _prefs.getBool(_onboarded) ?? false;
 
   Future<void> setOnboarded() => _prefs.setBool(_onboarded, true);
+
+  /// Recognizer locale id, for example "ur_PK". Null means automatic.
+  String? get speechLocale => _prefs.getString(_speechLocale);
+
+  Future<void> setSpeechLocale(String? id) => id == null
+      ? _prefs.remove(_speechLocale)
+      : _prefs.setString(_speechLocale, id);
+
+  /// Whether the owner has seen why we need the microphone.
+  bool get micExplained => _prefs.getBool(_micExplained) ?? false;
+
+  Future<void> setMicExplained() => _prefs.setBool(_micExplained, true);
 }

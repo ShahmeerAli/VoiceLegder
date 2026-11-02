@@ -1,0 +1,170 @@
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+import '../../domain/entry.dart';
+import '../../domain/entry_draft.dart';
+import '../../domain/ledger_repository.dart';
+import 'app_database.dart';
+
+class DriftLedgerRepository implements LedgerRepository {
+  DriftLedgerRepository(this._db, {DateTime Function()? clock})
+    : _now = clock ?? DateTime.now;
+
+  final AppDatabase _db;
+  final DateTime Function() _now;
+  static const _uuid = Uuid();
+
+  $EntriesTable get _entries => _db.entries;
+  $PartiesTable get _parties => _db.parties;
+
+  JoinedSelectStatement<HasResultSet, dynamic> _confirmed(
+    Expression<bool>? where,
+  ) {
+    final query = _db.select(_entries).join([
+      leftOuterJoin(_parties, _parties.id.equalsExp(_entries.partyId)),
+    ]);
+    Expression<bool> filter =
+        _entries.deletedAt.isNull() &
+        _entries.status.equalsValue(EntryStatus.confirmed);
+    if (where != null) filter = filter & where;
+    query
+      ..where(filter)
+      ..orderBy([
+        OrderingTerm.desc(_entries.occurredAt),
+        OrderingTerm.desc(_entries.createdAt),
+      ]);
+    return query;
+  }
+
+  Stream<List<LedgerEntry>> _watch(
+    JoinedSelectStatement<HasResultSet, dynamic> query,
+  ) => query.watch().map(
+    (rows) => [
+      for (final row in rows)
+        _toEntry(row.readTable(_entries), row.readTableOrNull(_parties)),
+    ],
+  );
+
+  @override
+  Stream<List<LedgerEntry>> watchEntries({int? limit, EntryType? type}) {
+    final query = _confirmed(
+      type == null ? null : _entries.type.equalsValue(type),
+    );
+    if (limit != null) query.limit(limit);
+    return _watch(query);
+  }
+
+  @override
+  Stream<List<LedgerEntry>> watchBetween(DateTime from, DateTime to) => _watch(
+    _confirmed(
+      _entries.occurredAt.isBiggerOrEqualValue(from) &
+          _entries.occurredAt.isSmallerThanValue(to),
+    ),
+  );
+
+  @override
+  Stream<List<LedgerEntry>> watchPartyEntries() =>
+      _watch(_confirmed(_entries.partyId.isNotNull()));
+
+  @override
+  Future<List<Party>> parties() async {
+    final rows = await (_db.select(
+      _parties,
+    )..orderBy([(p) => OrderingTerm.asc(p.name)])).get();
+    return rows.map(_toParty).toList();
+  }
+
+  @override
+  Future<List<String>> saveDrafts(List<EntryDraft> drafts, EntryOrigin origin) {
+    for (final draft in drafts) {
+      if (!draft.isReady) {
+        throw ArgumentError('Draft is not ready: ${draft.problems}');
+      }
+    }
+    return _db.transaction(() async {
+      final now = _now();
+      final ids = <String>[];
+      for (final draft in drafts) {
+        final partyId = draft.partyName == null
+            ? null
+            : await _findOrCreateParty(draft.partyName!, now);
+        final id = _uuid.v4();
+        await _db
+            .into(_entries)
+            .insert(
+              EntriesCompanion.insert(
+                id: id,
+                type: draft.type!,
+                amountMinor: Value(draft.amountMinor!),
+                paidMinor: Value(draft.effectivePaidMinor!),
+                currency: origin.currency,
+                partyId: Value(partyId),
+                itemText: Value(draft.itemText),
+                quantity: Value(draft.quantity),
+                note: Value(draft.note),
+                rawTranscript: Value(origin.rawTranscript),
+                source: origin.source,
+                locale: origin.locale,
+                status: EntryStatus.confirmed,
+                occurredAt: origin.occurredAt,
+                createdAt: now,
+              ),
+            );
+        ids.add(id);
+      }
+      return ids;
+    });
+  }
+
+  Future<String> _findOrCreateParty(String name, DateTime now) async {
+    final existing =
+        await (_db.select(_parties)
+              ..where((p) => p.name.lower().equals(name.toLowerCase()))
+              ..limit(1))
+            .getSingleOrNull();
+    if (existing != null) return existing.id;
+    final id = _uuid.v4();
+    await _db
+        .into(_parties)
+        .insert(PartiesCompanion.insert(id: id, name: name, createdAt: now));
+    return id;
+  }
+
+  @override
+  Future<void> softDelete(List<String> ids) =>
+      (_db.update(_entries)..where((e) => e.id.isIn(ids))).write(
+        EntriesCompanion(deletedAt: Value(_now())),
+      );
+
+  @override
+  Future<void> restore(List<String> ids) =>
+      (_db.update(_entries)..where((e) => e.id.isIn(ids))).write(
+        const EntriesCompanion(deletedAt: Value(null)),
+      );
+
+  static Party _toParty(PartyRow row) => Party(
+    id: row.id,
+    name: row.name,
+    phone: row.phone,
+    createdAt: row.createdAt,
+  );
+
+  static LedgerEntry _toEntry(EntryRow row, PartyRow? party) => LedgerEntry(
+    id: row.id,
+    type: row.type,
+    amountMinor: row.amountMinor,
+    paidMinor: row.paidMinor,
+    currency: row.currency,
+    party: party == null ? null : _toParty(party),
+    itemText: row.itemText,
+    quantity: row.quantity,
+    note: row.note,
+    rawTranscript: row.rawTranscript,
+    source: row.source,
+    locale: row.locale,
+    status: row.status,
+    occurredAt: row.occurredAt,
+    createdAt: row.createdAt,
+    deletedAt: row.deletedAt,
+  );
+}

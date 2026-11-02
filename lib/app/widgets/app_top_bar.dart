@@ -23,7 +23,10 @@ class AppTopBar extends StatelessWidget {
             RemixIcons.arrow_right_line,
           ),
           tooltip: AppLocalizations.of(context).back,
-          onPressed: () => context.canPop() ? context.pop() : context.go('/'),
+          // maybePop respects PopScope, e.g. "Leave without saving?".
+          onPressed: () => context.canPop()
+              ? Navigator.of(context).maybePop()
+              : context.go('/'),
         ),
         const SizedBox(width: AppSpace.lg),
         Expanded(child: Text(title, style: context.text.headlineSmall)),

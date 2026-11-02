@@ -159,5 +159,329 @@
   "loadFailed": "Could not open this page. Please try again.",
   "@loadFailed": {
     "description": "Error when a page fails to load."
+  },
+  "listening": "Listening…",
+  "@listening": {
+    "description": "Title of the sheet while the mic is listening."
+  },
+  "stopListening": "Stop listening",
+  "@stopListening": {
+    "description": "Screen-reader label of the mic while listening."
+  },
+  "done": "Done",
+  "@done": {
+    "description": "Button that finishes speaking or typing."
+  },
+  "cancel": "Cancel",
+  "@cancel": {
+    "description": "Button that closes without doing anything."
+  },
+  "tryAgain": "Try again",
+  "@tryAgain": {
+    "description": "Button to try listening again."
+  },
+  "speechProblemTitle": "Didn't hear that",
+  "@speechProblemTitle": {
+    "description": "Title when listening did not work."
+  },
+  "speechNoMatch": "We didn't catch that. Hold the phone closer and try again.",
+  "@speechNoMatch": {
+    "description": "Shown when the recognizer heard no words."
+  },
+  "speechNeedsInternet": "Listening needs internet on this phone. Try again, or type instead.",
+  "@speechNeedsInternet": {
+    "description": "Shown when the phone's recognizer needs a network."
+  },
+  "speechLanguageMissing": "Your phone can't listen in this language. Pick another in Settings, or type instead.",
+  "@speechLanguageMissing": {
+    "description": "Shown when the speech language is not available."
+  },
+  "speechBusy": "The microphone is busy. Please try again.",
+  "@speechBusy": {
+    "description": "Shown when the recognizer is busy or failed."
+  },
+  "speechUnavailable": "This phone has no speech service. You can type instead.",
+  "@speechUnavailable": {
+    "description": "Shown when the phone has no speech recognizer."
+  },
+  "micPermissionOff": "The microphone is off for this app. Turn it on in your phone's Settings > Apps, or type instead.",
+  "@micPermissionOff": {
+    "description": "Shown when the microphone permission was refused."
+  },
+  "micIntroTitle": "Speak instead of typing",
+  "@micIntroTitle": {
+    "description": "Title of the sheet shown before asking for the microphone."
+  },
+  "micIntroBody": "To hear your entries, the app needs the microphone. Your phone will ask you next.",
+  "@micIntroBody": {
+    "description": "Why the microphone is needed."
+  },
+  "micIntroPrivacy": "Your voice is never recorded or stored. Only the words are used.",
+  "@micIntroPrivacy": {
+    "description": "Privacy reassurance before the microphone permission."
+  },
+  "micIntroContinue": "Allow microphone",
+  "@micIntroContinue": {
+    "description": "Button that continues to the system microphone prompt."
+  },
+  "typeTitle": "Type what happened",
+  "@typeTitle": {
+    "description": "Title of the typed-entry sheet."
+  },
+  "confirmTitle": "Check and save",
+  "@confirmTitle": {
+    "description": "Title of the confirmation screen."
+  },
+  "youSaid": "You said",
+  "@youSaid": {
+    "description": "Label above the spoken transcript."
+  },
+  "youTyped": "You typed",
+  "@youTyped": {
+    "description": "Label above the typed text."
+  },
+  "nothingUnderstood": "We couldn't understand that. Add an entry below, or go back and try again.",
+  "@nothingUnderstood": {
+    "description": "Shown when no entries were found in what was said."
+  },
+  "addEntry": "Add an entry",
+  "@addEntry": {
+    "description": "Button that adds a blank entry on the confirmation screen."
+  },
+  "fixToSave": "Fix the marked parts to save.",
+  "@fixToSave": {
+    "description": "Hint above the disabled Save button."
+  },
+  "saveEntries": "{count, plural, =0{Save} =1{Save entry} other{Save {count} entries}}",
+  "@saveEntries": {
+    "description": "Save button on the confirmation screen.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "savedEntries": "{count, plural, =1{Entry saved.} other{{count} entries saved.}}",
+  "@savedEntries": {
+    "description": "Message after saving, with Undo.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saveFailed": "Could not save. Please try again.",
+  "@saveFailed": {
+    "description": "Error when saving entries fails."
+  },
+  "undo": "Undo",
+  "@undo": {
+    "description": "Action that reverses a save or delete."
+  },
+  "entryDeleted": "Entry deleted.",
+  "@entryDeleted": {
+    "description": "Message after deleting an entry, with Undo."
+  },
+  "delete": "Delete",
+  "@delete": {
+    "description": "Screen-reader action that deletes an entry."
+  },
+  "discard": "Remove this entry",
+  "@discard": {
+    "description": "Tooltip of the button that removes a draft entry."
+  },
+  "leaveTitle": "Leave without saving?",
+  "@leaveTitle": {
+    "description": "Title of the dialog when leaving unsaved entries."
+  },
+  "leaveBody": "These entries will not be saved.",
+  "@leaveBody": {
+    "description": "Body of the leave dialog."
+  },
+  "keepEditing": "Keep editing",
+  "@keepEditing": {
+    "description": "Dialog button that stays on the confirmation screen."
+  },
+  "leaveWithoutSaving": "Leave",
+  "@leaveWithoutSaving": {
+    "description": "Dialog button that leaves without saving."
+  },
+  "fieldType": "Kind of entry",
+  "@fieldType": {
+    "description": "Title of the picker for the entry kind."
+  },
+  "chooseType": "Choose the kind",
+  "@chooseType": {
+    "description": "Shown when the entry kind is not known."
+  },
+  "fieldAmount": "Amount",
+  "@fieldAmount": {
+    "description": "Total value of the entry."
+  },
+  "addAmount": "Add amount",
+  "@addAmount": {
+    "description": "Shown in place of a missing amount."
+  },
+  "fieldCustomer": "Customer",
+  "@fieldCustomer": {
+    "description": "Name of the customer on an entry."
+  },
+  "fieldPaidTo": "Paid to",
+  "@fieldPaidTo": {
+    "description": "Name of the person or shop an expense was paid to."
+  },
+  "fieldPaid": "Paid now",
+  "@fieldPaid": {
+    "description": "Cash actually paid at the time."
+  },
+  "fieldItem": "Item",
+  "@fieldItem": {
+    "description": "What was sold or bought."
+  },
+  "fieldQuantity": "Quantity",
+  "@fieldQuantity": {
+    "description": "How many items."
+  },
+  "tapToAdd": "Tap to add",
+  "@tapToAdd": {
+    "description": "Shown in an empty field."
+  },
+  "checkThis": "Please check",
+  "@checkThis": {
+    "description": "Note on a field the app was not sure about."
+  },
+  "needed": "Needed",
+  "@needed": {
+    "description": "Note on a required field that is empty or wrong."
+  },
+  "partyHint": "Customer's name",
+  "@partyHint": {
+    "description": "Hint in the customer name field."
+  },
+  "itemHint": "For example: shirt",
+  "@itemHint": {
+    "description": "Hint in the item field."
+  },
+  "invalidNumber": "Use numbers only, like 500",
+  "@invalidNumber": {
+    "description": "Error when a number field has other text."
+  },
+  "partyOwes": "{name} owes {amount}",
+  "@partyOwes": {
+    "description": "How much a customer still owes from this entry.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "stillOwed": "Still owed: {amount}",
+  "@stillOwed": {
+    "description": "Unpaid part of a sale when no customer is set.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "owesAmount": "Owes {amount}",
+  "@owesAmount": {
+    "description": "Under an entry amount: unpaid part.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "problemType": "Choose what kind of entry this is.",
+  "@problemType": {
+    "description": "Problem: entry kind missing."
+  },
+  "problemAmount": "Add the amount.",
+  "@problemAmount": {
+    "description": "Problem: amount missing."
+  },
+  "problemPaid": "Paid now can't be more than the amount.",
+  "@problemPaid": {
+    "description": "Problem: paid is larger than the total."
+  },
+  "problemParty": "Add who owes this money.",
+  "@problemParty": {
+    "description": "Problem: credit without a customer."
+  },
+  "typeSale": "Sale",
+  "@typeSale": {
+    "description": "Entry kind: a sale."
+  },
+  "typeSaleHint": "You sold something",
+  "@typeSaleHint": {
+    "description": "Explains the Sale kind."
+  },
+  "typeExpense": "Expense",
+  "@typeExpense": {
+    "description": "Entry kind: money spent."
+  },
+  "typeExpenseHint": "You bought or paid for something",
+  "@typeExpenseHint": {
+    "description": "Explains the Expense kind."
+  },
+  "typeCredit": "Credit given",
+  "@typeCredit": {
+    "description": "Entry kind: goods or money given on credit."
+  },
+  "typeCreditHint": "A customer took goods or money to pay later",
+  "@typeCreditHint": {
+    "description": "Explains the Credit given kind."
+  },
+  "typePayment": "Payment received",
+  "@typePayment": {
+    "description": "Entry kind: a customer paid back."
+  },
+  "typePaymentHint": "A customer paid back what they owed",
+  "@typePaymentHint": {
+    "description": "Explains the Payment received kind."
+  },
+  "seeAll": "See all",
+  "@seeAll": {
+    "description": "Link from the home screen to the full ledger."
+  },
+  "allEntries": "All entries",
+  "@allEntries": {
+    "description": "Title of the full ledger screen."
+  },
+  "filterAll": "All",
+  "@filterAll": {
+    "description": "Ledger filter: every kind."
+  },
+  "nothingHereYet": "Nothing here yet.",
+  "@nothingHereYet": {
+    "description": "Empty ledger list."
+  },
+  "today": "Today",
+  "@today": {
+    "description": "Day heading in the ledger."
+  },
+  "yesterday": "Yesterday",
+  "@yesterday": {
+    "description": "Day heading in the ledger."
+  },
+  "speechLanguage": "Speech language",
+  "@speechLanguage": {
+    "description": "Setting for the speech recognizer language."
+  },
+  "speechAuto": "Automatic",
+  "@speechAuto": {
+    "description": "Speech language option: pick automatically."
+  },
+  "speechAutoHint": "Matches the app language",
+  "@speechAutoHint": {
+    "description": "Explains the Automatic speech language."
+  },
+  "speechListUnknown": "This phone doesn't list its speech languages. The app will use the phone's own language.",
+  "@speechListUnknown": {
+    "description": "Shown when the recognizer reports no languages."
   }
 }

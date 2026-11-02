@@ -42,7 +42,7 @@ class PillButton extends StatelessWidget {
     final height = compact ? AppSize.minTouch : AppSize.button;
     final circleSize = compact ? 34.0 : AppSize.iconCircle;
 
-    return PressScale(
+    final button = PressScale(
       builder: (context, pressed) => Material(
         color: background,
         clipBehavior: Clip.antiAlias,
@@ -96,5 +96,7 @@ class PillButton extends StatelessWidget {
         ),
       ),
     );
+    // Disabled buttons fade so it is clear they cannot be tapped yet.
+    return onPressed == null ? Opacity(opacity: 0.4, child: button) : button;
   }
 }

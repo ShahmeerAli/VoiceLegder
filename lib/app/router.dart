@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/capture/home_screen.dart';
+import '../features/confirm/confirm_screen.dart';
+import '../features/ledger/ledger_screen.dart';
 import '../features/legal/legal_document.dart';
 import '../features/legal/legal_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
@@ -12,6 +14,8 @@ abstract final class AppRoutes {
   static const home = '/';
   static const welcome = '/welcome';
   static const settings = '/settings';
+  static const confirm = '/confirm';
+  static const ledger = '/ledger';
   static String legal(LegalDocument doc) => '/legal/${doc.slug}';
 }
 
@@ -32,6 +36,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.confirm,
+        // The drafts only live in memory; without them go home.
+        redirect: (context, state) =>
+            state.extra is ConfirmArgs ? null : AppRoutes.home,
+        builder: (context, state) =>
+            ConfirmScreen(args: state.extra! as ConfirmArgs),
+      ),
+      GoRoute(
+        path: AppRoutes.ledger,
+        builder: (context, state) => const LedgerScreen(),
       ),
       GoRoute(
         path: '/legal/:doc',

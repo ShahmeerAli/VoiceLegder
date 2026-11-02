@@ -26,7 +26,7 @@ The owner develops on a **Core i5 12th-gen laptop with integrated graphics, no d
 - Claude Code needs only 4 GB+ of RAM. Install it natively on Windows; avoid WSL.
 - In `android/gradle.properties`, start with `org.gradle.jvmargs=-Xmx2g` and `org.gradle.caching=true`. Measure the first build time, record it in `docs/dev-environment.md`, and adjust only if builds fail from memory.
 - All builds run locally on the laptop: debug with `flutter run` on the physical phone (hot reload for UI work), and the signed release AAB with `flutter build appbundle --release`. No cloud build service.
-- Avoid `flutter clean` unless something is truly broken. Run `build_runner` once per schema change (`build`), not `watch`, unless actively editing tables.
+- Avoid `flutter clean` unless something is truly broken. Run `build_runner` once per schema change (`build`), not `watch`, unless actively editing tables. The generated `app_database.g.dart` is committed, so a fresh clone builds without it.
 - Keep the backend dev loop light: a local serverless dev server, no containers.
 
 ## 2. Hard rules (non-goals)
@@ -229,7 +229,7 @@ A thin serverless function. Pick a host with a simple free tier (for example a C
 ```
 flutter doctor
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs   # drift code generation
+dart run build_runner build                                # drift code generation (after a schema change)
 flutter analyze
 flutter test
 flutter run -d <android-device-id>                         # physical phone over USB
@@ -285,3 +285,15 @@ Release AABs are built locally. Close other heavy apps first; stop the Gradle da
 - Appearance setting: Same as phone / Light / Dark. Light is suggested for bright shops.
 - The mic gives a firm haptic tap. Android launch and Android 12+ splash colours match the app canvas (no white flash).
 - Currency names are shown in English under the code and symbol (data, not UI copy).
+
+### Decisions made 3 Nov 2026 (Week 1 core)
+
+- Parser: until the proxy exists, `entryParserProvider` uses `LocalEntryParser`, a small on-phone rule parser (English, Urdu/Hindi in Latin and Urdu script, Indonesian, Swahili keywords). It stays as the offline fallback later. One utterance gives at most one entry locally; it never guesses quietly. Ambiguous parts (for example "2 shirts 300": total or each?) are marked "check" on the confirm card.
+- `ParserContract.decode` validates proxy JSON strictly (unknown or missing keys are rejected) and clamps text, ready for week 3.
+- Customers are matched by name, ignoring case (ASCII only in SQLite), and created on save. Sales with an unpaid part, credit and repayments cannot be saved without a customer name.
+- The confirm screen's "Customer" field is labelled "Paid to" for expenses; expense names do not affect balances.
+- Before the first mic use, a one-time sheet explains the microphone; Android's permission prompt follows. Refusal shows a plain message and offers typing.
+- Speech language: Settings > Speech language lists only what the phone's recognizer reports. "Automatic" picks the app language plus the phone's country (for example ur-PK), then any matching language, then the phone default.
+- Today's totals use the phone's local day. The home screen shows the 8 latest entries; "See all" opens the ledger (500 newest, filter by kind, grouped by day). Paging comes later.
+- Swipe an entry to delete (soft delete) with a 10-second Undo; saving also offers Undo. Editing a saved entry is not built yet: delete and re-enter.
+- `build_runner` no longer accepts `--delete-conflicting-outputs`; the command in section 15 is updated.

@@ -1,7 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../data/db/app_database.dart';
+import '../data/db/drift_ledger_repository.dart';
+import '../data/parser/local_parser.dart';
 import '../data/prefs/settings_store.dart';
+import '../data/speech/device_speech_service.dart';
+import '../data/speech/speech_service.dart';
+import '../domain/ledger_repository.dart';
+import '../domain/parsing.dart';
 
 /// Loaded once in `main` before the app starts, then overridden.
 final sharedPreferencesProvider = Provider<SharedPreferences>(
@@ -10,4 +17,24 @@ final sharedPreferencesProvider = Provider<SharedPreferences>(
 
 final settingsStoreProvider = Provider<SettingsStore>(
   (ref) => SettingsStore(ref.watch(sharedPreferencesProvider)),
+);
+
+/// The on-device ledger. Tests override this with an in-memory database.
+final databaseProvider = Provider<AppDatabase>((ref) {
+  final db = AppDatabase.defaults();
+  ref.onDispose(db.close);
+  return db;
+});
+
+final ledgerRepositoryProvider = Provider<LedgerRepository>(
+  (ref) => DriftLedgerRepository(ref.watch(databaseProvider)),
+);
+
+/// The local rule-based parser until the proxy exists (week 3).
+final entryParserProvider = Provider<EntryParser>(
+  (ref) => const LocalEntryParser(),
+);
+
+final speechServiceProvider = Provider<SpeechService>(
+  (ref) => DeviceSpeechService(),
 );
