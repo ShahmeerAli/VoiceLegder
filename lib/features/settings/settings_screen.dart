@@ -27,11 +27,10 @@ class SettingsScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.screen,
-            AppSpace.lg,
-            AppSpace.screen,
-            AppSpace.xxxl,
+          padding: AppLayout.page(
+            context,
+            top: AppSpace.lg,
+            bottom: AppSpace.xxxl,
           ),
           children: [
             AppTopBar(title: l10n.settingsTitle),
@@ -118,6 +117,14 @@ class SettingsScreen extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpace.xxl),
+            const Center(child: AppLogo(size: 48)),
+            const SizedBox(height: AppSpace.sm),
+            Text(
+              AppInfo.appName,
+              textAlign: TextAlign.center,
+              style: context.text.titleMedium,
+            ),
+            const SizedBox(height: AppSpace.md),
             _PrivacyNote(text: l10n.recordsStayOnPhone),
           ],
         ),

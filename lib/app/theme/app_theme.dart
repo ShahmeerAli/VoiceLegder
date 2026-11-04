@@ -6,6 +6,7 @@ import 'app_tokens.dart';
 import 'app_typography.dart';
 
 export 'app_colors.dart';
+export 'app_layout.dart';
 export 'app_tokens.dart';
 export 'app_typography.dart';
 export 'theme_context.dart';

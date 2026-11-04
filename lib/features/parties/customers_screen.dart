@@ -44,11 +44,10 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.screen,
-            AppSpace.lg,
-            AppSpace.screen,
-            AppSpace.xxxl,
+          padding: AppLayout.page(
+            context,
+            top: AppSpace.lg,
+            bottom: AppSpace.xxxl,
           ),
           children: [
             AppTopBar(title: l10n.customersTitle),

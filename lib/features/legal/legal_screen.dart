@@ -23,11 +23,10 @@ class LegalScreen extends ConsumerWidget {
     return Scaffold(
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(
-            AppSpace.screen,
-            AppSpace.lg,
-            AppSpace.screen,
-            AppSpace.xxxl,
+          padding: AppLayout.page(
+            context,
+            top: AppSpace.lg,
+            bottom: AppSpace.xxxl,
           ),
           children: [
             AppTopBar(title: document.title(l10n)),

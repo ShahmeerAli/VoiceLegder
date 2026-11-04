@@ -74,27 +74,31 @@ class EntryTile extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpace.md),
                 Flexible(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      AmountText(
-                        amountMinor: entry.amountMinor,
-                        currencyCode: entry.currency,
-                        style: context.textStyles.amount.copyWith(
-                          fontSize: 22,
-                          color: entry.type.color(colors),
-                        ),
-                      ),
-                      if (unpaid > 0)
-                        Text(
-                          l10n.owesAmount(
-                            Money.format(unpaid, entry.currency, locale),
-                          ),
-                          style: context.text.labelMedium?.copyWith(
-                            color: colors.owed,
+                  // Hug the end edge, also on wide tablet cards.
+                  child: Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        AmountText(
+                          amountMinor: entry.amountMinor,
+                          currencyCode: entry.currency,
+                          style: context.textStyles.amount.copyWith(
+                            fontSize: 22,
+                            color: entry.type.color(colors),
                           ),
                         ),
-                    ],
+                        if (unpaid > 0)
+                          Text(
+                            l10n.owesAmount(
+                              Money.format(unpaid, entry.currency, locale),
+                            ),
+                            style: context.text.labelMedium?.copyWith(
+                              color: colors.owed,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ],

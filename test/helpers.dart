@@ -124,9 +124,11 @@ class FakeParser implements EntryParser {
   }
 }
 
-/// Starts the whole app on a typical 1080x2400 phone.
+/// Starts the whole app, by default on a typical 1080x2400 phone.
+/// [size] is in logical pixels, for other screens (tablets, computers).
 Future<SharedPreferences> pumpApp(
   WidgetTester tester, {
+  Size? size,
   Locale? locale,
   Brightness brightness = Brightness.light,
   double textScale = 1,
@@ -138,8 +140,11 @@ Future<SharedPreferences> pumpApp(
   EntryParser? parser,
   Stream<bool>? online,
 }) async {
-  tester.view.physicalSize = const Size(1080, 2400);
-  tester.view.devicePixelRatio = 2.625;
+  const ratio = 2.625;
+  tester.view.physicalSize = size == null
+      ? const Size(1080, 2400)
+      : size * ratio;
+  tester.view.devicePixelRatio = ratio;
   tester.platformDispatcher.platformBrightnessTestValue = brightness;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   if (locale != null) tester.platformDispatcher.localesTestValue = [locale];
