@@ -1,8 +1,6 @@
-import 'dart:math' as math;
-
 import 'package:flutter/widgets.dart';
-import 'package:intl/intl.dart' show NumberFormat;
 
+import '../../core/money.dart';
 import '../theme/app_theme.dart';
 
 /// Shows money as a small currency code next to large serif numerals.
@@ -14,7 +12,6 @@ class AmountText extends StatelessWidget {
     required this.currencyCode,
     this.style,
     this.codeStyle,
-    this.minorDigits = 2,
   });
 
   /// Amount in minor units (for example paisa or cents).
@@ -22,13 +19,11 @@ class AmountText extends StatelessWidget {
   final String currencyCode;
   final TextStyle? style;
   final TextStyle? codeStyle;
-  final int minorDigits;
 
   @override
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).toLanguageTag();
-    final major = amountMinor / math.pow(10, minorDigits);
-    final number = NumberFormat.decimalPattern(locale).format(major);
+    final number = Money.format(amountMinor, currencyCode, locale);
     final numberStyle = style ?? context.textStyles.amount;
     final small =
         codeStyle ??

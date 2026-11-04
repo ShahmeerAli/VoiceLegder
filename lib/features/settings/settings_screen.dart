@@ -10,6 +10,7 @@ import '../../app/widgets/widgets.dart';
 import '../../core/config/app_info.dart';
 import '../../l10n/app_localizations.dart';
 import '../legal/legal_document.dart';
+import 'export_ledger.dart';
 import 'pickers.dart';
 import 'settings_controller.dart';
 import 'widgets/settings_group.dart';
@@ -45,6 +46,12 @@ class SettingsScreen extends ConsumerWidget {
                   onTap: () => pickLanguage(context, ref),
                 ),
                 SettingsRow(
+                  icon: RemixIcons.mic_line,
+                  title: l10n.speechLanguage,
+                  value: speechLabel(l10n, settings.speechLocale),
+                  onTap: () => pickSpeechLanguage(context, ref),
+                ),
+                SettingsRow(
                   icon: RemixIcons.coins_line,
                   title: l10n.currency,
                   value: currencyLabel(settings.currencyCode),
@@ -55,6 +62,18 @@ class SettingsScreen extends ConsumerWidget {
                   title: l10n.appearance,
                   value: themeLabel(l10n, settings.themeMode),
                   onTap: () => pickThemeMode(context, ref),
+                ),
+              ],
+            ),
+            const SizedBox(height: AppSpace.xxl),
+            SettingsGroup(
+              label: l10n.sectionData,
+              rows: [
+                SettingsRow(
+                  icon: RemixIcons.file_download_line,
+                  title: l10n.exportEntries,
+                  value: 'CSV',
+                  onTap: () => exportLedger(context, ref),
                 ),
               ],
             ),

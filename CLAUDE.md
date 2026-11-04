@@ -26,7 +26,7 @@ The owner develops on a **Core i5 12th-gen laptop with integrated graphics, no d
 - Claude Code needs only 4 GB+ of RAM. Install it natively on Windows; avoid WSL.
 - In `android/gradle.properties`, start with `org.gradle.jvmargs=-Xmx2g` and `org.gradle.caching=true`. Measure the first build time, record it in `docs/dev-environment.md`, and adjust only if builds fail from memory.
 - All builds run locally on the laptop: debug with `flutter run` on the physical phone (hot reload for UI work), and the signed release AAB with `flutter build appbundle --release`. No cloud build service.
-- Avoid `flutter clean` unless something is truly broken. Run `build_runner` once per schema change (`build`), not `watch`, unless actively editing tables.
+- Avoid `flutter clean` unless something is truly broken. Run `build_runner` once per schema change (`build`), not `watch`, unless actively editing tables. The generated `app_database.g.dart` is committed, so a fresh clone builds without it.
 - Keep the backend dev loop light: a local serverless dev server, no containers.
 
 ## 2. Hard rules (non-goals)
@@ -110,6 +110,8 @@ Money is stored as integer minor units plus an ISO 4217 currency code. v1 uses o
 
 **parties**: `id`, `name`, `phone` (nullable), `created_at`
 
+**pending_parses** (schema v2): `id`, `transcript`, `source`, `locale`, `currency`, `occurred_at`, `created_at`, `parsed_json` (nullable, parser-contract JSON), `attempts`. Utterances kept offline; never counted in totals. Entries are always saved as `confirmed`, so `pending_parse` / `needs_review` on `entries` are unused for now.
+
 **Ledger math (pure functions in `domain/`, fully unit-tested)**
 - Customer owes us = sum over their entries of: `sale.amount - sale.paid` + `credit_given.amount` − `payment_received.amount`.
 - Daily sales = sum of `sale.amount`; daily expenses = sum of `expense.amount`; daily cash in = sum of `sale.paid` + `payment_received.amount`; cash out = sum of `expense.paid`.
@@ -120,7 +122,7 @@ Money is stored as integer minor units plus an ISO 4217 currency code. v1 uses o
 1. **Capture:** big mic button, hold or tap to talk. Show the live transcript. Provide a typed-input fallback on the same screen.
 2. **Locale:** the owner picks a speech language in settings. On start, call the recognizer's locale list and only offer locales the device supports. If none match, say so and offer typing.
 3. **Parse (online):** send the transcript to the proxy (section 9). Receive the JSON from section 8. Validate it against the schema before using it.
-4. **Parse (offline):** save a `pending_parse` entry with the raw transcript, show it in the list as "waiting for internet", and parse automatically when online. Also run the tiny local fallback parser that extracts numbers so the owner can finish manually.
+4. **Parse (offline):** when the parser throws `ParserUnavailable`, the confirm card shows the local fallback parser's guess with a "no internet" note. The owner can save it, or tap "Check later when online", which stores the transcript in the `pending_parses` table. The home screen lists these items as "waiting for internet". They are parsed automatically when the phone comes online, then show as "Ready to check" until the owner confirms them.
 5. **Confirm card:** show type, amount, party, item, and paid amount in plain words. One tap to approve, tap any field to edit, swipe to discard. Fields the parser marked uncertain are highlighted. Nothing is saved as `confirmed` without the owner's tap.
 6. **Undo:** every save shows an undo snackbar for 10 seconds; deletions are soft.
 
@@ -229,7 +231,7 @@ A thin serverless function. Pick a host with a simple free tier (for example a C
 ```
 flutter doctor
 flutter pub get
-dart run build_runner build --delete-conflicting-outputs   # drift code generation
+dart run build_runner build                                # drift code generation (after a schema change)
 flutter analyze
 flutter test
 flutter run -d <android-device-id>                         # physical phone over USB
@@ -256,9 +258,9 @@ Release AABs are built locally. Close other heavy apps first; stop the Gradle da
 
 ## 18. Open questions for the owner
 
-- Hosting choice for the proxy.
+- ~~Hosting choice for the proxy.~~ Decided 4 Nov 2026: Cloudflare Worker.
 - Free-tier limit and launch prices per region.
-- First launch languages after English and Urdu.
+- First launch languages after English and Urdu. Indonesian chosen as the third (4 Nov 2026); more after that.
 - App name and icon.
 - **Before publishing:** fill `lib/core/config/app_info.dart`: support email (currently empty, which hides the contact line), publisher name (assumed "Pixels Pushed" from the package name), governing law (assumed Pakistan).
 - Have the privacy policy and terms (`assets/legal/`) reviewed, host them publicly for the Play Console URL, and decide whether to translate them (the Urdu app shows the English text with a notice).
@@ -285,3 +287,30 @@ Release AABs are built locally. Close other heavy apps first; stop the Gradle da
 - Appearance setting: Same as phone / Light / Dark. Light is suggested for bright shops.
 - The mic gives a firm haptic tap. Android launch and Android 12+ splash colours match the app canvas (no white flash).
 - Currency names are shown in English under the code and symbol (data, not UI copy).
+
+### Decisions made 3 Nov 2026 (Week 1 core)
+
+- Parser: until the proxy exists, `entryParserProvider` uses `LocalEntryParser`, a small on-phone rule parser (English, Urdu/Hindi in Latin and Urdu script, Indonesian, Swahili keywords). It stays as the offline fallback later. One utterance gives at most one entry locally; it never guesses quietly. Ambiguous parts (for example "2 shirts 300": total or each?) are marked "check" on the confirm card.
+- `ParserContract.decode` validates proxy JSON strictly (unknown or missing keys are rejected) and clamps text, ready for week 3.
+- Customers are matched by name, ignoring case (ASCII only in SQLite), and created on save. Sales with an unpaid part, credit and repayments cannot be saved without a customer name.
+- The confirm screen's "Customer" field is labelled "Paid to" for expenses; expense names do not affect balances.
+- Before the first mic use, a one-time sheet explains the microphone; Android's permission prompt follows. Refusal shows a plain message and offers typing.
+- Speech language: Settings > Speech language lists only what the phone's recognizer reports. "Automatic" picks the app language plus the phone's country (for example ur-PK), then any matching language, then the phone default.
+- Today's totals use the phone's local day. The home screen shows the 8 latest entries; "See all" opens the ledger (500 newest, filter by kind, grouped by day). Paging comes later.
+- Swipe an entry to delete (soft delete) with a 10-second Undo; saving also offers Undo. Editing a saved entry is not built yet: delete and re-enter.
+- `build_runner` no longer accepts `--delete-conflicting-outputs`; the command in section 15 is updated.
+
+### Decisions made 4 Nov 2026 (Week 2)
+
+- Owner picked Indonesian as the third UI language and a Cloudflare Worker for the proxy.
+- Customers screen lists parties with a balance, those who owe most first. Parties that only appear on expenses (suppliers) are hidden there.
+- A customer's page has the balance, phone number, rename, "Send reminder on WhatsApp", and quick "Payment received" / "Credit given" buttons that open the confirm screen pre-filled (no transcript).
+- WhatsApp reminder: with a usable phone number, opens `https://wa.me/<number>?text=…`; local numbers ("0300…") get the phone's country calling code (`core/phone.dart`). Without a number, or if the link cannot open, the share sheet opens with the text.
+- Sharing and links go through `Outbound` (`data/share/`), so tests use a fake.
+- Summary screen: Day or 7 days (ending on the chosen day), with arrows to move back; never goes past today. Shows sales, entry count, cash in, cash out, expenses, cash left (cash in − cash out), and in the 7-day view sales per day as simple bars (no chart package).
+- Home has two quiet buttons under today's card: Customers and Summary.
+- CSV export: Settings > Your data > Export all entries writes `voiceledger-YYYY-MM-DD.csv` (UTF-8 with BOM, CRLF, oldest first) to the app's temp folder and opens the share sheet. Column names stay English and types use contract codes (`credit_given`), so files read the same in any language. Text starting with `= + - @` gets a leading apostrophe so spreadsheets never run it as a formula.
+- Offline queue: a separate `pending_parses` table (schema v2, migration tested from v1) instead of `entries.status`, because the parser can return several entries or none, and type/amount may be unknown. `PendingQueue` (`domain/`) runs at start and whenever `connectivity_plus` reports a network; it stops at the first "no internet". After 3 bad answers, the item becomes "Ready to check" with no drafts, and the owner fills it in by hand. Items keep the time they were said. Swipe removes one, with Undo.
+- The confirm screen hides any leftover message bar when it opens, so the bar never covers Save.
+- Indonesian UI (`lib/l10n/app_id.arb`) is a first draft and needs a native speaker review. Wording choices: "Kasbon" for credit given, "Piutang" for owed to you, "Lunas" for settled. Legal pages show English with the notice.
+- The welcome screen's language switch now sits on its own line (scaled down if needed), so three or more names fit on small phones.

@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/providers.dart';
 import '../../app/widgets/widgets.dart';
 import '../../core/currencies.dart';
 import '../../core/languages.dart';
+import '../../data/speech/speech_service.dart';
 import '../../l10n/app_localizations.dart';
+import '../capture/widgets/mic_intro_sheet.dart';
 import 'settings_controller.dart';
 
 /// Pickers shared by the welcome screen and Settings.
@@ -69,6 +72,56 @@ Future<void> pickThemeMode(BuildContext context, WidgetRef ref) async {
     await ref.read(settingsProvider.notifier).setThemeMode(choice);
   }
 }
+
+/// Lists only the languages this phone's recognizer reports, so the owner
+/// never picks one that cannot work.
+Future<void> pickSpeechLanguage(BuildContext context, WidgetRef ref) async {
+  final l10n = AppLocalizations.of(context);
+  final store = ref.read(settingsStoreProvider);
+  if (!store.micExplained) {
+    if (await showMicIntroSheet(context) != true) return;
+    await store.setMicExplained();
+  }
+  final speech = ref.read(speechServiceProvider);
+  final readiness = await speech.initialize();
+  if (!context.mounted) return;
+  if (readiness != SpeechReadiness.ready) {
+    return showMessage(
+      context,
+      readiness == SpeechReadiness.noPermission
+          ? l10n.micPermissionOff
+          : l10n.speechUnavailable,
+    );
+  }
+  final locales = await speech.locales();
+  if (!context.mounted) return;
+  if (locales.isEmpty) return showMessage(context, l10n.speechListUnknown);
+
+  final choice = await showOptionSheet<(String?,)>(
+    context,
+    title: l10n.speechLanguage,
+    selected: (ref.read(settingsProvider).speechLocale,),
+    options: [
+      SheetOption(
+        value: (null,),
+        label: l10n.speechAuto,
+        detail: l10n.speechAutoHint,
+      ),
+      for (final locale in locales)
+        SheetOption(
+          value: (locale.id,),
+          label: locale.name,
+          detail: locale.tag,
+        ),
+    ],
+  );
+  if (choice != null) {
+    await ref.read(settingsProvider.notifier).setSpeechLocale(choice.$1);
+  }
+}
+
+String speechLabel(AppLocalizations l10n, String? id) =>
+    id == null ? l10n.speechAuto : id.replaceAll('_', '-');
 
 String languageLabel(AppLocalizations l10n, String? code) =>
     code == null ? l10n.phoneLanguage : languageNames[code] ?? code;

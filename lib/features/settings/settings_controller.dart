@@ -13,6 +13,7 @@ class AppSettings {
     required this.currencyCode,
     required this.themeMode,
     required this.onboarded,
+    this.speechLocale,
   });
 
   /// Null means "follow the phone's language".
@@ -21,6 +22,9 @@ class AppSettings {
   final ThemeMode themeMode;
   final bool onboarded;
 
+  /// Recognizer locale id chosen by the owner. Null means automatic.
+  final String? speechLocale;
+
   Locale? get locale => languageCode == null ? null : Locale(languageCode!);
 
   AppSettings copyWith({
@@ -28,12 +32,14 @@ class AppSettings {
     String? currencyCode,
     ThemeMode? themeMode,
     bool? onboarded,
+    ValueGetter<String?>? speechLocale,
   }) {
     return AppSettings(
       languageCode: languageCode != null ? languageCode() : this.languageCode,
       currencyCode: currencyCode ?? this.currencyCode,
       themeMode: themeMode ?? this.themeMode,
       onboarded: onboarded ?? this.onboarded,
+      speechLocale: speechLocale != null ? speechLocale() : this.speechLocale,
     );
   }
 }
@@ -51,6 +57,7 @@ class SettingsController extends Notifier<AppSettings> {
       currencyCode: store.currencyCode ?? currencyForRegion(region),
       themeMode: store.themeMode,
       onboarded: store.onboarded,
+      speechLocale: store.speechLocale,
     );
   }
 
@@ -67,6 +74,11 @@ class SettingsController extends Notifier<AppSettings> {
   Future<void> setThemeMode(ThemeMode mode) async {
     state = state.copyWith(themeMode: mode);
     await _store.setThemeMode(mode);
+  }
+
+  Future<void> setSpeechLocale(String? id) async {
+    state = state.copyWith(speechLocale: () => id);
+    await _store.setSpeechLocale(id);
   }
 
   /// Saves the guessed currency too, so it no longer depends on the phone.

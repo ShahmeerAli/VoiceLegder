@@ -40,11 +40,13 @@ class WelcomeScreen extends ConsumerWidget {
                 children: [
                   // Language comes first, before any text the owner may
                   // not be able to read.
-                  Row(
-                    children: [
-                      const _BrandMark(),
-                      const Spacer(),
-                      Semantics(
+                  // Own line, scaled down if needed, so every language
+                  // name fits even on small phones with large text.
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Semantics(
                         label: l10n.language,
                         child: _LanguageSwitch(
                           active: activeLanguage,
@@ -53,7 +55,12 @@ class WelcomeScreen extends ConsumerWidget {
                               .setLanguage(code),
                         ),
                       ),
-                    ],
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.xl),
+                  const Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: _BrandMark(),
                   ),
                   const SizedBox(height: AppSpace.xl),
                   Align(
