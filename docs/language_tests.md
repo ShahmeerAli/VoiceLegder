@@ -25,6 +25,7 @@ to confirm. That is the correct behaviour when the sentence is ambiguous.
 |---|---|---|---|---|
 | English | | | | |
 | Urdu | | | | |
+| Indonesian | | | | |
 
 Things to record per phone: which speech language it offered (Settings >
 Speech language), whether it needed internet to listen, and what text the

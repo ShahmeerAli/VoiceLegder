@@ -31,6 +31,34 @@ void main() {
     expect(prefs.getString('language_code'), 'ur');
   });
 
+  testWidgets('choosing Indonesian on welcome switches the app', (
+    tester,
+  ) async {
+    final prefs = await pumpApp(tester, onboarded: false);
+
+    await tester.tap(find.text('Bahasa Indonesia'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mulai'), findsOneWidget);
+    expect(prefs.getString('language_code'), 'id');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('welcome fits three languages with large text', (tester) async {
+    await pumpApp(tester, onboarded: false, textScale: 2);
+    expect(tester.takeException(), isNull);
+    expect(find.text('Bahasa Indonesia'), findsOneWidget);
+  });
+
+  testWidgets('Indonesian home and summary read in Indonesian', (tester) async {
+    await pumpApp(tester, locale: const Locale('id'));
+    expect(find.text('Ketuk untuk bicara'), findsOneWidget);
+    await tester.tap(find.text('Ringkasan'));
+    await tester.pumpAndSettle();
+    expect(find.text('Hari ini'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('currency can be changed in settings', (tester) async {
     final prefs = await pumpApp(tester, prefs: {'currency_code': 'PKR'});
 
