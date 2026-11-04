@@ -55,6 +55,12 @@ class DriftLedgerRepository implements LedgerRepository {
   }
 
   @override
+  Future<List<LedgerEntry>> allEntries() async => [
+    for (final row in await _confirmed(null).get())
+      _toEntry(row.readTable(_entries), row.readTableOrNull(_parties)),
+  ];
+
+  @override
   Stream<List<LedgerEntry>> watchBetween(DateTime from, DateTime to) => _watch(
     _confirmed(
       _entries.occurredAt.isBiggerOrEqualValue(from) &

@@ -1,4 +1,7 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/db/app_database.dart';
@@ -42,3 +45,8 @@ final speechServiceProvider = Provider<SpeechService>(
 
 /// WhatsApp links and the share sheet. Tests override this with a fake.
 final outboundProvider = Provider<Outbound>((ref) => const DeviceOutbound());
+
+/// Where exported files are written before sharing. Tests use a temp dir.
+final exportDirectoryProvider = Provider<Future<Directory> Function()>(
+  (ref) => getTemporaryDirectory,
+);

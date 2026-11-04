@@ -307,3 +307,4 @@ Release AABs are built locally. Close other heavy apps first; stop the Gradle da
 - Sharing and links go through `Outbound` (`data/share/`), so tests use a fake.
 - Summary screen: Day or 7 days (ending on the chosen day), with arrows to move back; never goes past today. Shows sales, entry count, cash in, cash out, expenses, cash left (cash in − cash out), and in the 7-day view sales per day as simple bars (no chart package).
 - Home has two quiet buttons under today's card: Customers and Summary.
+- CSV export: Settings > Your data > Export all entries writes `voiceledger-YYYY-MM-DD.csv` (UTF-8 with BOM, CRLF, oldest first) to the app's temp folder and opens the share sheet. Column names stay English and types use contract codes (`credit_given`), so files read the same in any language. Text starting with `= + - @` gets a leading apostrophe so spreadsheets never run it as a formula.

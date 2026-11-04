@@ -622,5 +622,21 @@
   "salesByDay": "Sales by day",
   "@salesByDay": {
     "description": "Heading above the per-day sales list."
+  },
+  "sectionData": "Your data",
+  "@sectionData": {
+    "description": "Settings group for exporting the ledger."
+  },
+  "exportEntries": "Export all entries",
+  "@exportEntries": {
+    "description": "Settings row that saves the ledger as a spreadsheet file and shares it."
+  },
+  "nothingToExport": "Nothing to export yet.",
+  "@nothingToExport": {
+    "description": "Shown when exporting an empty ledger."
+  },
+  "exportFailed": "Could not export. Please try again.",
+  "@exportFailed": {
+    "description": "Error when the export fails."
   }
 }

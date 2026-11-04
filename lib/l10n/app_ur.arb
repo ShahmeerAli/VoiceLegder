@@ -142,5 +142,9 @@
   "cashOutHint": "نقد ادا کیے گئے اخراجات",
   "cashLeft": "باقی نقد",
   "cashLeftHint": "آمد نقد میں سے خرچ نقد",
-  "salesByDay": "روزانہ فروخت"
+  "salesByDay": "روزانہ فروخت",
+  "sectionData": "آپ کا ڈیٹا",
+  "exportEntries": "تمام اندراج ایکسپورٹ کریں",
+  "nothingToExport": "ابھی ایکسپورٹ کرنے کو کچھ نہیں۔",
+  "exportFailed": "ایکسپورٹ نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
 }

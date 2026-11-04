@@ -25,6 +25,9 @@ abstract interface class LedgerRepository {
   /// Newest first. Confirmed, not deleted. [type] filters by kind.
   Stream<List<LedgerEntry>> watchEntries({int? limit, EntryType? type});
 
+  /// Every confirmed, not-deleted entry, newest first. Read once, for export.
+  Future<List<LedgerEntry>> allEntries();
+
   /// Confirmed entries with `from <= occurredAt < to`.
   Stream<List<LedgerEntry>> watchBetween(DateTime from, DateTime to);
 
