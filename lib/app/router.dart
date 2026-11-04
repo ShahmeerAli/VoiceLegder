@@ -11,6 +11,7 @@ import '../features/parties/customer_screen.dart';
 import '../features/parties/customers_screen.dart';
 import '../features/settings/settings_controller.dart';
 import '../features/settings/settings_screen.dart';
+import '../features/summary/summary_screen.dart';
 
 abstract final class AppRoutes {
   static const home = '/';
@@ -19,6 +20,7 @@ abstract final class AppRoutes {
   static const confirm = '/confirm';
   static const ledger = '/ledger';
   static const customers = '/customers';
+  static const summary = '/summary';
   static String customer(String id) => '/customers/$id';
   static String legal(LegalDocument doc) => '/legal/${doc.slug}';
 }
@@ -52,6 +54,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.ledger,
         builder: (context, state) => const LedgerScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.summary,
+        builder: (context, state) => const SummaryScreen(),
       ),
       GoRoute(
         path: AppRoutes.customers,

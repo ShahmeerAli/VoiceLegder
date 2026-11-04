@@ -565,5 +565,62 @@
   "nameTaken": "Another customer already has this name.",
   "@nameTaken": {
     "description": "Error when renaming to an existing name."
+  },
+  "summaryTitle": "Summary",
+  "@summaryTitle": {
+    "description": "Title of the summary screen and the link to it."
+  },
+  "periodDay": "Day",
+  "@periodDay": {
+    "description": "Summary view: one day."
+  },
+  "periodWeek": "7 days",
+  "@periodWeek": {
+    "description": "Summary view: the last 7 days."
+  },
+  "previous": "Previous",
+  "@previous": {
+    "description": "Tooltip: go to the earlier day or week."
+  },
+  "next": "Next",
+  "@next": {
+    "description": "Tooltip: go to the later day or week."
+  },
+  "sales": "Sales",
+  "@sales": {
+    "description": "Label above total sales in the summary."
+  },
+  "entryCount": "{count, plural, =0{No entries} =1{1 entry} other{{count} entries}}",
+  "@entryCount": {
+    "description": "Number of entries in the period.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cashInHint": "Paid sales and payments received",
+  "@cashInHint": {
+    "description": "Explains Cash in in the summary."
+  },
+  "cashOut": "Cash out",
+  "@cashOut": {
+    "description": "Money paid out for expenses."
+  },
+  "cashOutHint": "Expenses paid in cash",
+  "@cashOutHint": {
+    "description": "Explains Cash out."
+  },
+  "cashLeft": "Cash left",
+  "@cashLeft": {
+    "description": "Cash in minus cash out."
+  },
+  "cashLeftHint": "Cash in minus cash out",
+  "@cashLeftHint": {
+    "description": "Explains Cash left."
+  },
+  "salesByDay": "Sales by day",
+  "@salesByDay": {
+    "description": "Heading above the per-day sales list."
   }
 }

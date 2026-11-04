@@ -305,3 +305,5 @@ Release AABs are built locally. Close other heavy apps first; stop the Gradle da
 - A customer's page has the balance, phone number, rename, "Send reminder on WhatsApp", and quick "Payment received" / "Credit given" buttons that open the confirm screen pre-filled (no transcript).
 - WhatsApp reminder: with a usable phone number, opens `https://wa.me/<number>?text=…`; local numbers ("0300…") get the phone's country calling code (`core/phone.dart`). Without a number, or if the link cannot open, the share sheet opens with the text.
 - Sharing and links go through `Outbound` (`data/share/`), so tests use a fake.
+- Summary screen: Day or 7 days (ending on the chosen day), with arrows to move back; never goes past today. Shows sales, entry count, cash in, cash out, expenses, cash left (cash in − cash out), and in the 7-day view sales per day as simple bars (no chart package).
+- Home has two quiet buttons under today's card: Customers and Summary.

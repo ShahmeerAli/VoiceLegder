@@ -52,13 +52,13 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                 ),
                 child: Row(
                   children: [
-                    _FilterChip(
+                    SelectPill(
                       label: l10n.filterAll,
                       selected: _filter == null,
                       onTap: () => setState(() => _filter = null),
                     ),
                     for (final type in EntryType.values)
-                      _FilterChip(
+                      SelectPill(
                         label: type.label(l10n),
                         selected: _filter == type,
                         onTap: () => setState(() => _filter = type),
@@ -146,49 +146,6 @@ class _DaySection extends StatelessWidget {
           const SizedBox(height: AppSpace.md),
           EntryGroup(entries: entries, onDelete: onDelete),
         ],
-      ),
-    );
-  }
-}
-
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: AppSpace.sm),
-      child: Material(
-        color: selected ? colors.brand : colors.shell,
-        shape: StadiumBorder(side: BorderSide(color: colors.hairline)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: AppSize.minTouch),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpace.lg),
-              child: Center(
-                widthFactor: 1,
-                child: Text(
-                  label,
-                  style: context.text.labelLarge?.copyWith(
-                    color: selected ? colors.onBrand : colors.textPrimary,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

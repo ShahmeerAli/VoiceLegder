@@ -30,6 +30,13 @@ final todayEntriesProvider = StreamProvider<List<LedgerEntry>>((ref) {
   return ref.watch(ledgerRepositoryProvider).watchBetween(start, end);
 });
 
+/// Confirmed entries with `from <= occurredAt < to`, for the summary.
+final entriesBetweenProvider =
+    StreamProvider.family<List<LedgerEntry>, (DateTime, DateTime)>(
+      (ref, range) =>
+          ref.watch(ledgerRepositoryProvider).watchBetween(range.$1, range.$2),
+    );
+
 final todayTotalsProvider = Provider<DayTotals>((ref) {
   final entries = ref.watch(todayEntriesProvider).value;
   return entries == null ? DayTotals.zero : DayTotals.of(entries);

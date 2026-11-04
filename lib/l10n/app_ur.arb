@@ -129,5 +129,18 @@
   "reminderMessage": "السلام علیکم {name}، یاد دہانی: آپ کے ذمے ہمارا {amount} باقی ہے۔ شکریہ!",
   "history": "تاریخچہ",
   "changeName": "نام بدلیں",
-  "nameTaken": "اس نام کا ایک اور گاہک پہلے سے موجود ہے۔"
+  "nameTaken": "اس نام کا ایک اور گاہک پہلے سے موجود ہے۔",
+  "summaryTitle": "خلاصہ",
+  "periodDay": "دن",
+  "periodWeek": "7 دن",
+  "previous": "پچھلا",
+  "next": "اگلا",
+  "sales": "فروخت",
+  "entryCount": "{count, plural, =0{کوئی اندراج نہیں} =1{ایک اندراج} other{{count} اندراج}}",
+  "cashInHint": "نقد فروخت اور وصول شدہ رقم",
+  "cashOut": "نقد خرچ",
+  "cashOutHint": "نقد ادا کیے گئے اخراجات",
+  "cashLeft": "باقی نقد",
+  "cashLeftHint": "آمد نقد میں سے خرچ نقد",
+  "salesByDay": "روزانہ فروخت"
 }

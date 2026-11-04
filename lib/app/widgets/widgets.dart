@@ -8,6 +8,7 @@ export 'option_sheet.dart';
 export 'pill_button.dart';
 export 'press_scale.dart';
 export 'round_icon_button.dart';
+export 'select_pill.dart';
 export 'staggered_reveal.dart';
 export 'text_input_sheet.dart';
 export 'undo_snackbar.dart';
