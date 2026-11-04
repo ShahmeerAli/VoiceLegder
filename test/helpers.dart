@@ -12,7 +12,10 @@ import 'package:voiceledger/app/app.dart';
 import 'package:voiceledger/app/providers.dart';
 import 'package:voiceledger/data/db/app_database.dart';
 import 'package:voiceledger/data/share/outbound.dart';
+import 'package:voiceledger/domain/parsing.dart';
+import 'package:voiceledger/features/capture/pending_providers.dart';
 import 'package:voiceledger/data/speech/speech_service.dart';
+import 'package:voiceledger/domain/entry.dart';
 
 /// A fresh in-memory ledger. Streams close at once, so tests leave no
 /// timers behind.
@@ -98,6 +101,29 @@ class FakeOutbound implements Outbound {
   }) async => sharedFiles.add(path);
 }
 
+/// A parser that can pretend to be offline, or answer with an error.
+class FakeParser implements EntryParser {
+  FakeParser({this.offline = false, this.fails = false, this.result});
+
+  bool offline;
+  bool fails;
+  ParseResult? result;
+  int calls = 0;
+
+  @override
+  Future<ParseResult> parse(ParseRequest request) async {
+    calls++;
+    if (offline) throw const ParserUnavailable('test');
+    if (fails) throw const FormatException('bad answer');
+    return result ??
+        const ParseResult(
+          entries: [
+            ParsedEntry(type: EntryType.sale, amount: 1500, itemText: 'shirts'),
+          ],
+        );
+  }
+}
+
 /// Starts the whole app on a typical 1080x2400 phone.
 Future<SharedPreferences> pumpApp(
   WidgetTester tester, {
@@ -109,6 +135,8 @@ Future<SharedPreferences> pumpApp(
   AppDatabase? database,
   SpeechService? speech,
   Outbound? outbound,
+  EntryParser? parser,
+  Stream<bool>? online,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.625;
@@ -141,6 +169,8 @@ Future<SharedPreferences> pumpApp(
         databaseProvider.overrideWithValue(db),
         speechServiceProvider.overrideWithValue(speech ?? FakeSpeechService()),
         outboundProvider.overrideWithValue(outbound ?? FakeOutbound()),
+        if (parser != null) entryParserProvider.overrideWithValue(parser),
+        onlineProvider.overrideWith((ref) => online ?? Stream.value(false)),
       ],
       child: const VoiceLedgerApp(),
     ),

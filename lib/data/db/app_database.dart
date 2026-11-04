@@ -7,7 +7,7 @@ import 'tables.dart';
 part 'app_database.g.dart';
 
 /// The on-device ledger. Source of truth; works offline.
-@DriftDatabase(tables: [Parties, Entries])
+@DriftDatabase(tables: [Parties, Entries, PendingParses])
 class AppDatabase extends _$AppDatabase {
   /// Tests pass an in-memory executor.
   AppDatabase(super.executor);
@@ -15,10 +15,13 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : this(driftDatabase(name: 'ledger'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) await m.createTable(pendingParses);
+    },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');
     },

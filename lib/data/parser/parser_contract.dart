@@ -45,6 +45,26 @@ abstract final class ParserContract {
     );
   }
 
+  /// The reverse of [decode], for storing a result on the phone.
+  static Map<String, Object?> encode(ParseResult result) => {
+    'entries': [
+      for (final e in result.entries)
+        {
+          'type': e.type?.code,
+          'amount': e.amount,
+          'paid': e.paid,
+          'currency': e.currency,
+          'party_name': e.partyName,
+          'item_text': e.itemText,
+          'quantity': e.quantity,
+          'note': e.note,
+          'needs_review': [for (final f in e.needsReview) f.code],
+        },
+    ],
+    'language_detected': result.languageDetected,
+    'unparsed_text': result.unparsedText,
+  };
+
   static ParsedEntry _entry(Object? json) {
     final map = _map(json, _entryKeys, 'entry');
 

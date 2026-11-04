@@ -1,5 +1,6 @@
 import 'entry.dart';
 import 'entry_draft.dart';
+import 'parsing.dart';
 
 /// Facts about where an entry came from, shared by all drafts of one
 /// utterance.
@@ -17,6 +18,32 @@ class EntryOrigin {
   final String currency;
   final String? rawTranscript;
   final DateTime occurredAt;
+}
+
+/// Something the owner said while offline, waiting to be parsed or checked.
+class PendingParse {
+  const PendingParse({
+    required this.id,
+    required this.origin,
+    required this.createdAt,
+    this.result,
+    this.attempts = 0,
+  });
+
+  final String id;
+
+  /// Always has a transcript.
+  final EntryOrigin origin;
+  final DateTime createdAt;
+
+  /// Null until the parser has read it.
+  final ParseResult? result;
+  final int attempts;
+
+  String get transcript => origin.rawTranscript!;
+
+  /// Parsed and waiting for the owner to check it.
+  bool get isReady => result != null;
 }
 
 /// Storage for entries and parties. The drift implementation lives in
@@ -46,6 +73,24 @@ abstract interface class LedgerRepository {
   /// Saves the drafts as confirmed entries and returns their ids.
   /// Customers are matched by name (ignoring case) or created.
   Future<List<String>> saveDrafts(List<EntryDraft> drafts, EntryOrigin origin);
+
+  /// Keeps an utterance to parse when the phone is online. Returns its id.
+  Future<String> savePending(EntryOrigin origin);
+
+  /// Oldest first.
+  Stream<List<PendingParse>> watchPending();
+
+  Future<List<PendingParse>> pending();
+
+  Future<void> markParsed(String id, ParseResult result);
+
+  /// Counts a failed parse attempt.
+  Future<void> markAttempt(String id);
+
+  Future<void> deletePending(String id);
+
+  /// Puts a deleted item back, for Undo.
+  Future<void> restorePending(PendingParse item);
 
   /// Soft delete, so it can be undone.
   Future<void> softDelete(List<String> ids);

@@ -14,6 +14,7 @@ import '../settings/settings_controller.dart';
 import 'draft_editors.dart';
 import 'widgets/draft_card.dart';
 import 'widgets/heard_card.dart';
+import 'widgets/offline_note.dart';
 
 /// What the capture flow hands to the confirm screen.
 class ConfirmArgs {
@@ -23,6 +24,9 @@ class ConfirmArgs {
     required this.locale,
     required this.drafts,
     this.partyNames = const [],
+    this.offline = false,
+    this.pendingId,
+    this.occurredAt,
   });
 
   /// What the owner said or typed. Null when an entry is started from a
@@ -32,6 +36,19 @@ class ConfirmArgs {
   final String locale;
   final List<EntryDraft> drafts;
   final List<String> partyNames;
+
+  /// The parser could not be reached; [drafts] are the on-phone guess.
+  final bool offline;
+
+  /// Set when checking something said offline; removed once saved.
+  final String? pendingId;
+
+  /// When it happened, if not now (for items said earlier offline).
+  final DateTime? occurredAt;
+
+  /// "Check later" only makes sense for new, offline utterances.
+  bool get canKeepForLater =>
+      offline && pendingId == null && transcript != null;
 }
 
 /// Shows what the app understood. Nothing is saved until the owner taps Save.
@@ -51,6 +68,15 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
   ];
   bool _saving = false;
   bool _leaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // A message from the previous screen must not cover the Save button.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ScaffoldMessenger.of(context).hideCurrentSnackBar();
+    });
+  }
 
   bool get _canSave =>
       !_saving && _slots.isNotEmpty && _slots.every((s) => s.$2.isReady);
@@ -79,15 +105,44 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
           locale: widget.args.locale,
           currency: ref.read(currencyCodeProvider),
           rawTranscript: widget.args.transcript,
-          occurredAt: DateTime.now(),
+          occurredAt: widget.args.occurredAt ?? DateTime.now(),
         ),
       );
+      final pendingId = widget.args.pendingId;
+      if (pendingId != null) await repository.deletePending(pendingId);
       if (!mounted) return;
       showUndoSnackBar(
         context,
         message: l10n.savedEntries(ids.length),
         onUndo: () => repository.softDelete(ids),
       );
+      _leaving = true;
+      context.pop();
+    } on Exception {
+      if (!mounted) return;
+      setState(() => _saving = false);
+      showMessage(context, l10n.saveFailed);
+    }
+  }
+
+  /// Keeps the utterance to parse when the phone is back online.
+  Future<void> _keepForLater() async {
+    setState(() => _saving = true);
+    final l10n = AppLocalizations.of(context);
+    try {
+      await ref
+          .read(ledgerRepositoryProvider)
+          .savePending(
+            EntryOrigin(
+              source: widget.args.source,
+              locale: widget.args.locale,
+              currency: ref.read(currencyCodeProvider),
+              rawTranscript: widget.args.transcript,
+              occurredAt: DateTime.now(),
+            ),
+          );
+      if (!mounted) return;
+      showMessage(context, l10n.keptForLater);
       _leaving = true;
       context.pop();
     } on Exception {
@@ -159,6 +214,10 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
                     AppSpace.xl,
                   ),
                   children: [
+                    if (widget.args.offline) ...[
+                      OfflineNote(text: l10n.offlineGuess),
+                      const SizedBox(height: AppSpace.lg),
+                    ],
                     if (widget.args.transcript != null) ...[
                       HeardCard(
                         transcript: widget.args.transcript!,
@@ -231,6 +290,16 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
                       onPressed: _canSave ? _save : null,
                       expand: true,
                     ),
+                    if (widget.args.canKeepForLater) ...[
+                      const SizedBox(height: AppSpace.sm),
+                      PillButton(
+                        label: l10n.checkLater,
+                        icon: RemixIcons.time_line,
+                        variant: PillVariant.quiet,
+                        onPressed: _saving ? null : _keepForLater,
+                        expand: true,
+                      ),
+                    ],
                   ],
                 ),
               ),

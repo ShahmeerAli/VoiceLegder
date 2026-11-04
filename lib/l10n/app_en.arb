@@ -638,5 +638,29 @@
   "exportFailed": "Could not export. Please try again.",
   "@exportFailed": {
     "description": "Error when the export fails."
+  },
+  "offlineGuess": "No internet right now, so the phone made a rough guess. Check each part, or keep it to check when you're online.",
+  "@offlineGuess": {
+    "description": "Note on the confirm screen when the parser could not be reached."
+  },
+  "checkLater": "Check later when online",
+  "@checkLater": {
+    "description": "Button that keeps an offline entry to parse later."
+  },
+  "keptForLater": "Kept. We'll read it when you're online.",
+  "@keptForLater": {
+    "description": "Message after keeping an entry for later."
+  },
+  "saidOffline": "Said while offline",
+  "@saidOffline": {
+    "description": "Heading above entries waiting to be parsed or checked."
+  },
+  "waitingForInternet": "Waiting for internet",
+  "@waitingForInternet": {
+    "description": "Status of an entry not yet parsed."
+  },
+  "readyToCheck": "Ready to check",
+  "@readyToCheck": {
+    "description": "Status of an entry parsed and waiting for the owner."
   }
 }

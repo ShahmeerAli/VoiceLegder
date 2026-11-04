@@ -1224,11 +1224,584 @@ class EntriesCompanion extends UpdateCompanion<EntryRow> {
   }
 }
 
+class $PendingParsesTable extends PendingParses
+    with TableInfo<$PendingParsesTable, PendingRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PendingParsesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _transcriptMeta = const VerificationMeta(
+    'transcript',
+  );
+  @override
+  late final GeneratedColumn<String> transcript = GeneratedColumn<String>(
+    'transcript',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  late final GeneratedColumnWithTypeConverter<EntrySource, String> source =
+      GeneratedColumn<String>(
+        'source',
+        aliasedName,
+        false,
+        type: DriftSqlType.string,
+        requiredDuringInsert: true,
+      ).withConverter<EntrySource>($PendingParsesTable.$convertersource);
+  static const VerificationMeta _localeMeta = const VerificationMeta('locale');
+  @override
+  late final GeneratedColumn<String> locale = GeneratedColumn<String>(
+    'locale',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _currencyMeta = const VerificationMeta(
+    'currency',
+  );
+  @override
+  late final GeneratedColumn<String> currency = GeneratedColumn<String>(
+    'currency',
+    aliasedName,
+    false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 3,
+      maxTextLength: 3,
+    ),
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _occurredAtMeta = const VerificationMeta(
+    'occurredAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> occurredAt = GeneratedColumn<DateTime>(
+    'occurred_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _parsedJsonMeta = const VerificationMeta(
+    'parsedJson',
+  );
+  @override
+  late final GeneratedColumn<String> parsedJson = GeneratedColumn<String>(
+    'parsed_json',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _attemptsMeta = const VerificationMeta(
+    'attempts',
+  );
+  @override
+  late final GeneratedColumn<int> attempts = GeneratedColumn<int>(
+    'attempts',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    transcript,
+    source,
+    locale,
+    currency,
+    occurredAt,
+    createdAt,
+    parsedJson,
+    attempts,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'pending_parses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PendingRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('transcript')) {
+      context.handle(
+        _transcriptMeta,
+        transcript.isAcceptableOrUnknown(data['transcript']!, _transcriptMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_transcriptMeta);
+    }
+    if (data.containsKey('locale')) {
+      context.handle(
+        _localeMeta,
+        locale.isAcceptableOrUnknown(data['locale']!, _localeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localeMeta);
+    }
+    if (data.containsKey('currency')) {
+      context.handle(
+        _currencyMeta,
+        currency.isAcceptableOrUnknown(data['currency']!, _currencyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_currencyMeta);
+    }
+    if (data.containsKey('occurred_at')) {
+      context.handle(
+        _occurredAtMeta,
+        occurredAt.isAcceptableOrUnknown(data['occurred_at']!, _occurredAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_occurredAtMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('parsed_json')) {
+      context.handle(
+        _parsedJsonMeta,
+        parsedJson.isAcceptableOrUnknown(data['parsed_json']!, _parsedJsonMeta),
+      );
+    }
+    if (data.containsKey('attempts')) {
+      context.handle(
+        _attemptsMeta,
+        attempts.isAcceptableOrUnknown(data['attempts']!, _attemptsMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PendingRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PendingRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      transcript: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}transcript'],
+      )!,
+      source: $PendingParsesTable.$convertersource.fromSql(
+        attachedDatabase.typeMapping.read(
+          DriftSqlType.string,
+          data['${effectivePrefix}source'],
+        )!,
+      ),
+      locale: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}locale'],
+      )!,
+      currency: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}currency'],
+      )!,
+      occurredAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}occurred_at'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      parsedJson: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}parsed_json'],
+      ),
+      attempts: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}attempts'],
+      )!,
+    );
+  }
+
+  @override
+  $PendingParsesTable createAlias(String alias) {
+    return $PendingParsesTable(attachedDatabase, alias);
+  }
+
+  static TypeConverter<EntrySource, String> $convertersource =
+      const EntrySourceConverter();
+}
+
+class PendingRow extends DataClass implements Insertable<PendingRow> {
+  final String id;
+  final String transcript;
+  final EntrySource source;
+  final String locale;
+  final String currency;
+  final DateTime occurredAt;
+  final DateTime createdAt;
+
+  /// Parser result in the contract's JSON shape; null until parsed.
+  final String? parsedJson;
+
+  /// Failed parse attempts (not counting "no internet").
+  final int attempts;
+  const PendingRow({
+    required this.id,
+    required this.transcript,
+    required this.source,
+    required this.locale,
+    required this.currency,
+    required this.occurredAt,
+    required this.createdAt,
+    this.parsedJson,
+    required this.attempts,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['transcript'] = Variable<String>(transcript);
+    {
+      map['source'] = Variable<String>(
+        $PendingParsesTable.$convertersource.toSql(source),
+      );
+    }
+    map['locale'] = Variable<String>(locale);
+    map['currency'] = Variable<String>(currency);
+    map['occurred_at'] = Variable<DateTime>(occurredAt);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    if (!nullToAbsent || parsedJson != null) {
+      map['parsed_json'] = Variable<String>(parsedJson);
+    }
+    map['attempts'] = Variable<int>(attempts);
+    return map;
+  }
+
+  PendingParsesCompanion toCompanion(bool nullToAbsent) {
+    return PendingParsesCompanion(
+      id: Value(id),
+      transcript: Value(transcript),
+      source: Value(source),
+      locale: Value(locale),
+      currency: Value(currency),
+      occurredAt: Value(occurredAt),
+      createdAt: Value(createdAt),
+      parsedJson: parsedJson == null && nullToAbsent
+          ? const Value.absent()
+          : Value(parsedJson),
+      attempts: Value(attempts),
+    );
+  }
+
+  factory PendingRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PendingRow(
+      id: serializer.fromJson<String>(json['id']),
+      transcript: serializer.fromJson<String>(json['transcript']),
+      source: serializer.fromJson<EntrySource>(json['source']),
+      locale: serializer.fromJson<String>(json['locale']),
+      currency: serializer.fromJson<String>(json['currency']),
+      occurredAt: serializer.fromJson<DateTime>(json['occurredAt']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      parsedJson: serializer.fromJson<String?>(json['parsedJson']),
+      attempts: serializer.fromJson<int>(json['attempts']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'transcript': serializer.toJson<String>(transcript),
+      'source': serializer.toJson<EntrySource>(source),
+      'locale': serializer.toJson<String>(locale),
+      'currency': serializer.toJson<String>(currency),
+      'occurredAt': serializer.toJson<DateTime>(occurredAt),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'parsedJson': serializer.toJson<String?>(parsedJson),
+      'attempts': serializer.toJson<int>(attempts),
+    };
+  }
+
+  PendingRow copyWith({
+    String? id,
+    String? transcript,
+    EntrySource? source,
+    String? locale,
+    String? currency,
+    DateTime? occurredAt,
+    DateTime? createdAt,
+    Value<String?> parsedJson = const Value.absent(),
+    int? attempts,
+  }) => PendingRow(
+    id: id ?? this.id,
+    transcript: transcript ?? this.transcript,
+    source: source ?? this.source,
+    locale: locale ?? this.locale,
+    currency: currency ?? this.currency,
+    occurredAt: occurredAt ?? this.occurredAt,
+    createdAt: createdAt ?? this.createdAt,
+    parsedJson: parsedJson.present ? parsedJson.value : this.parsedJson,
+    attempts: attempts ?? this.attempts,
+  );
+  PendingRow copyWithCompanion(PendingParsesCompanion data) {
+    return PendingRow(
+      id: data.id.present ? data.id.value : this.id,
+      transcript: data.transcript.present
+          ? data.transcript.value
+          : this.transcript,
+      source: data.source.present ? data.source.value : this.source,
+      locale: data.locale.present ? data.locale.value : this.locale,
+      currency: data.currency.present ? data.currency.value : this.currency,
+      occurredAt: data.occurredAt.present
+          ? data.occurredAt.value
+          : this.occurredAt,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      parsedJson: data.parsedJson.present
+          ? data.parsedJson.value
+          : this.parsedJson,
+      attempts: data.attempts.present ? data.attempts.value : this.attempts,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingRow(')
+          ..write('id: $id, ')
+          ..write('transcript: $transcript, ')
+          ..write('source: $source, ')
+          ..write('locale: $locale, ')
+          ..write('currency: $currency, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('parsedJson: $parsedJson, ')
+          ..write('attempts: $attempts')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    transcript,
+    source,
+    locale,
+    currency,
+    occurredAt,
+    createdAt,
+    parsedJson,
+    attempts,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PendingRow &&
+          other.id == this.id &&
+          other.transcript == this.transcript &&
+          other.source == this.source &&
+          other.locale == this.locale &&
+          other.currency == this.currency &&
+          other.occurredAt == this.occurredAt &&
+          other.createdAt == this.createdAt &&
+          other.parsedJson == this.parsedJson &&
+          other.attempts == this.attempts);
+}
+
+class PendingParsesCompanion extends UpdateCompanion<PendingRow> {
+  final Value<String> id;
+  final Value<String> transcript;
+  final Value<EntrySource> source;
+  final Value<String> locale;
+  final Value<String> currency;
+  final Value<DateTime> occurredAt;
+  final Value<DateTime> createdAt;
+  final Value<String?> parsedJson;
+  final Value<int> attempts;
+  final Value<int> rowid;
+  const PendingParsesCompanion({
+    this.id = const Value.absent(),
+    this.transcript = const Value.absent(),
+    this.source = const Value.absent(),
+    this.locale = const Value.absent(),
+    this.currency = const Value.absent(),
+    this.occurredAt = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.parsedJson = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PendingParsesCompanion.insert({
+    required String id,
+    required String transcript,
+    required EntrySource source,
+    required String locale,
+    required String currency,
+    required DateTime occurredAt,
+    required DateTime createdAt,
+    this.parsedJson = const Value.absent(),
+    this.attempts = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       transcript = Value(transcript),
+       source = Value(source),
+       locale = Value(locale),
+       currency = Value(currency),
+       occurredAt = Value(occurredAt),
+       createdAt = Value(createdAt);
+  static Insertable<PendingRow> custom({
+    Expression<String>? id,
+    Expression<String>? transcript,
+    Expression<String>? source,
+    Expression<String>? locale,
+    Expression<String>? currency,
+    Expression<DateTime>? occurredAt,
+    Expression<DateTime>? createdAt,
+    Expression<String>? parsedJson,
+    Expression<int>? attempts,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (transcript != null) 'transcript': transcript,
+      if (source != null) 'source': source,
+      if (locale != null) 'locale': locale,
+      if (currency != null) 'currency': currency,
+      if (occurredAt != null) 'occurred_at': occurredAt,
+      if (createdAt != null) 'created_at': createdAt,
+      if (parsedJson != null) 'parsed_json': parsedJson,
+      if (attempts != null) 'attempts': attempts,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PendingParsesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? transcript,
+    Value<EntrySource>? source,
+    Value<String>? locale,
+    Value<String>? currency,
+    Value<DateTime>? occurredAt,
+    Value<DateTime>? createdAt,
+    Value<String?>? parsedJson,
+    Value<int>? attempts,
+    Value<int>? rowid,
+  }) {
+    return PendingParsesCompanion(
+      id: id ?? this.id,
+      transcript: transcript ?? this.transcript,
+      source: source ?? this.source,
+      locale: locale ?? this.locale,
+      currency: currency ?? this.currency,
+      occurredAt: occurredAt ?? this.occurredAt,
+      createdAt: createdAt ?? this.createdAt,
+      parsedJson: parsedJson ?? this.parsedJson,
+      attempts: attempts ?? this.attempts,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (transcript.present) {
+      map['transcript'] = Variable<String>(transcript.value);
+    }
+    if (source.present) {
+      map['source'] = Variable<String>(
+        $PendingParsesTable.$convertersource.toSql(source.value),
+      );
+    }
+    if (locale.present) {
+      map['locale'] = Variable<String>(locale.value);
+    }
+    if (currency.present) {
+      map['currency'] = Variable<String>(currency.value);
+    }
+    if (occurredAt.present) {
+      map['occurred_at'] = Variable<DateTime>(occurredAt.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (parsedJson.present) {
+      map['parsed_json'] = Variable<String>(parsedJson.value);
+    }
+    if (attempts.present) {
+      map['attempts'] = Variable<int>(attempts.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PendingParsesCompanion(')
+          ..write('id: $id, ')
+          ..write('transcript: $transcript, ')
+          ..write('source: $source, ')
+          ..write('locale: $locale, ')
+          ..write('currency: $currency, ')
+          ..write('occurredAt: $occurredAt, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('parsedJson: $parsedJson, ')
+          ..write('attempts: $attempts, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $PartiesTable parties = $PartiesTable(this);
   late final $EntriesTable entries = $EntriesTable(this);
+  late final $PendingParsesTable pendingParses = $PendingParsesTable(this);
   late final Index entriesOccurredAt = Index(
     'entries_occurred_at',
     'CREATE INDEX entries_occurred_at ON entries (occurred_at)',
@@ -1244,6 +1817,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   List<DatabaseSchemaEntity> get allSchemaEntities => [
     parties,
     entries,
+    pendingParses,
     entriesOccurredAt,
     entriesPartyId,
   ];
@@ -2064,6 +2638,298 @@ typedef $$EntriesTableProcessedTableManager =
       EntryRow,
       PrefetchHooks Function({bool partyId})
     >;
+typedef $$PendingParsesTableCreateCompanionBuilder =
+    PendingParsesCompanion Function({
+      required String id,
+      required String transcript,
+      required EntrySource source,
+      required String locale,
+      required String currency,
+      required DateTime occurredAt,
+      required DateTime createdAt,
+      Value<String?> parsedJson,
+      Value<int> attempts,
+      Value<int> rowid,
+    });
+typedef $$PendingParsesTableUpdateCompanionBuilder =
+    PendingParsesCompanion Function({
+      Value<String> id,
+      Value<String> transcript,
+      Value<EntrySource> source,
+      Value<String> locale,
+      Value<String> currency,
+      Value<DateTime> occurredAt,
+      Value<DateTime> createdAt,
+      Value<String?> parsedJson,
+      Value<int> attempts,
+      Value<int> rowid,
+    });
+
+class $$PendingParsesTableFilterComposer
+    extends Composer<_$AppDatabase, $PendingParsesTable> {
+  $$PendingParsesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get transcript => $composableBuilder(
+    column: $table.transcript,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnWithTypeConverterFilters<EntrySource, EntrySource, String> get source =>
+      $composableBuilder(
+        column: $table.source,
+        builder: (column) => ColumnWithTypeConverterFilters(column),
+      );
+
+  ColumnFilters<String> get locale => $composableBuilder(
+    column: $table.locale,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get parsedJson => $composableBuilder(
+    column: $table.parsedJson,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PendingParsesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PendingParsesTable> {
+  $$PendingParsesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get transcript => $composableBuilder(
+    column: $table.transcript,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get source => $composableBuilder(
+    column: $table.source,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get locale => $composableBuilder(
+    column: $table.locale,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get currency => $composableBuilder(
+    column: $table.currency,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get parsedJson => $composableBuilder(
+    column: $table.parsedJson,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get attempts => $composableBuilder(
+    column: $table.attempts,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PendingParsesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PendingParsesTable> {
+  $$PendingParsesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get transcript => $composableBuilder(
+    column: $table.transcript,
+    builder: (column) => column,
+  );
+
+  GeneratedColumnWithTypeConverter<EntrySource, String> get source =>
+      $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<String> get locale =>
+      $composableBuilder(column: $table.locale, builder: (column) => column);
+
+  GeneratedColumn<String> get currency =>
+      $composableBuilder(column: $table.currency, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get occurredAt => $composableBuilder(
+    column: $table.occurredAt,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<String> get parsedJson => $composableBuilder(
+    column: $table.parsedJson,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get attempts =>
+      $composableBuilder(column: $table.attempts, builder: (column) => column);
+}
+
+class $$PendingParsesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PendingParsesTable,
+          PendingRow,
+          $$PendingParsesTableFilterComposer,
+          $$PendingParsesTableOrderingComposer,
+          $$PendingParsesTableAnnotationComposer,
+          $$PendingParsesTableCreateCompanionBuilder,
+          $$PendingParsesTableUpdateCompanionBuilder,
+          (
+            PendingRow,
+            BaseReferences<_$AppDatabase, $PendingParsesTable, PendingRow>,
+          ),
+          PendingRow,
+          PrefetchHooks Function()
+        > {
+  $$PendingParsesTableTableManager(_$AppDatabase db, $PendingParsesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PendingParsesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PendingParsesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PendingParsesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> transcript = const Value.absent(),
+                Value<EntrySource> source = const Value.absent(),
+                Value<String> locale = const Value.absent(),
+                Value<String> currency = const Value.absent(),
+                Value<DateTime> occurredAt = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<String?> parsedJson = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingParsesCompanion(
+                id: id,
+                transcript: transcript,
+                source: source,
+                locale: locale,
+                currency: currency,
+                occurredAt: occurredAt,
+                createdAt: createdAt,
+                parsedJson: parsedJson,
+                attempts: attempts,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String transcript,
+                required EntrySource source,
+                required String locale,
+                required String currency,
+                required DateTime occurredAt,
+                required DateTime createdAt,
+                Value<String?> parsedJson = const Value.absent(),
+                Value<int> attempts = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PendingParsesCompanion.insert(
+                id: id,
+                transcript: transcript,
+                source: source,
+                locale: locale,
+                currency: currency,
+                occurredAt: occurredAt,
+                createdAt: createdAt,
+                parsedJson: parsedJson,
+                attempts: attempts,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PendingParsesTable, PendingRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PendingParsesTable,
+                    PendingRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PendingParsesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PendingParsesTable,
+      PendingRow,
+      $$PendingParsesTableFilterComposer,
+      $$PendingParsesTableOrderingComposer,
+      $$PendingParsesTableAnnotationComposer,
+      $$PendingParsesTableCreateCompanionBuilder,
+      $$PendingParsesTableUpdateCompanionBuilder,
+      (
+        PendingRow,
+        BaseReferences<_$AppDatabase, $PendingParsesTable, PendingRow>,
+      ),
+      PendingRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2072,4 +2938,6 @@ class $AppDatabaseManager {
       $$PartiesTableTableManager(_db, _db.parties);
   $$EntriesTableTableManager get entries =>
       $$EntriesTableTableManager(_db, _db.entries);
+  $$PendingParsesTableTableManager get pendingParses =>
+      $$PendingParsesTableTableManager(_db, _db.pendingParses);
 }

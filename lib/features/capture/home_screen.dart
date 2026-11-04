@@ -12,9 +12,13 @@ import '../ledger/delete_entry.dart';
 import '../ledger/ledger_providers.dart';
 import '../ledger/widgets/entry_tile.dart';
 import '../settings/settings_controller.dart';
+import '../../app/providers.dart';
+import '../../domain/ledger_repository.dart';
 import 'capture_flow.dart';
+import 'pending_providers.dart';
 import 'widgets/capture_dock.dart';
 import 'widgets/empty_ledger.dart';
+import 'widgets/pending_card.dart';
 import 'widgets/today_card.dart';
 
 /// Main screen: today's totals, the latest entries, and the capture dock.
@@ -54,6 +58,21 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
   Widget _reveals(int index, Widget child) =>
       StaggeredReveal(animation: _reveal, index: index, child: child);
 
+  void _deletePending(PendingParse item) {
+    final repository = ref.read(ledgerRepositoryProvider);
+    final hidden = ref.read(hiddenEntriesProvider.notifier);
+    hidden.hide(item.id);
+    repository.deletePending(item.id);
+    showUndoSnackBar(
+      context,
+      message: AppLocalizations.of(context).entryDeleted,
+      onUndo: () async {
+        await repository.restorePending(item);
+        hidden.show(item.id);
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -65,6 +84,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
     final recent = ref.watch(recentEntriesProvider);
     final entries = visibleEntries(ref, recent.value ?? const []);
     final flow = CaptureFlow(context, ref);
+    ref.watch(pendingRunnerProvider);
+    final hidden = ref.watch(hiddenEntriesProvider);
+    final pending = <PendingParse>[
+      for (final p in ref.watch(pendingItemsProvider).value ?? const [])
+        if (!hidden.contains(p.id)) p,
+    ];
 
     return Scaffold(
       body: SafeArea(
@@ -145,6 +170,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                     ),
                   ),
                   const SizedBox(height: AppSpace.xxl),
+                  if (pending.isNotEmpty) ...[
+                    Text(l10n.saidOffline, style: context.text.titleLarge),
+                    const SizedBox(height: AppSpace.lg),
+                    PendingCard(
+                      items: pending,
+                      onOpen: flow.openPending,
+                      onDelete: (p) => _deletePending(p),
+                    ),
+                    const SizedBox(height: AppSpace.xxl),
+                  ],
                   _reveals(
                     3,
                     Row(

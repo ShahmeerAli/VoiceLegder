@@ -8,12 +8,19 @@ import '../../app/widgets/widgets.dart';
 import '../../core/money.dart';
 import '../../domain/entry.dart';
 import '../../domain/entry_draft.dart';
+import '../../domain/ledger_repository.dart';
 import '../../domain/parsing.dart';
 import '../../l10n/app_localizations.dart';
 import '../confirm/confirm_screen.dart';
 import '../settings/settings_controller.dart';
 import 'widgets/listening_sheet.dart';
 import 'widgets/mic_intro_sheet.dart';
+
+/// Drafts for the confirm card from a parser result.
+List<EntryDraft> draftsFrom(ParseResult result, String currency) => [
+  for (final parsed in result.entries)
+    EntryDraft.fromParsed(parsed, (v) => Money.toMinor(v, currency)),
+];
 
 /// From the mic or keyboard to the confirm screen.
 class CaptureFlow {
@@ -53,7 +60,61 @@ class CaptureFlow {
     await _confirm(text, EntrySource.typed, _appLocale);
   }
 
+  /// Opens something said offline. Parsed items show the parser's result;
+  /// items still waiting show the on-phone guess.
+  Future<void> openPending(PendingParse item) async {
+    final names = await _partyNames();
+    final currency = item.origin.currency;
+    List<EntryDraft> drafts;
+    if (item.isReady) {
+      drafts = draftsFrom(item.result!, currency);
+    } else {
+      drafts = await _localDrafts(
+        _request(item.transcript, item.origin.locale, currency, names),
+      );
+    }
+    if (!context.mounted) return;
+    await context.push(
+      AppRoutes.confirm,
+      extra: ConfirmArgs(
+        transcript: item.transcript,
+        source: item.origin.source,
+        locale: item.origin.locale,
+        drafts: drafts,
+        partyNames: names,
+        offline: !item.isReady,
+        pendingId: item.id,
+        occurredAt: item.origin.occurredAt,
+      ),
+    );
+  }
+
   String get _appLocale => Localizations.localeOf(context).toLanguageTag();
+
+  Future<List<String>> _partyNames() async => [
+    for (final p in await ref.read(ledgerRepositoryProvider).parties()) p.name,
+  ];
+
+  ParseRequest _request(
+    String transcript,
+    String locale,
+    String currency,
+    List<String> names,
+  ) => ParseRequest(
+    transcript: transcript,
+    locale: locale,
+    currency: currency,
+    knownParties: names,
+  );
+
+  Future<List<EntryDraft>> _localDrafts(ParseRequest request) async {
+    try {
+      final result = await ref.read(localParserProvider).parse(request);
+      return draftsFrom(result, request.currency);
+    } on Exception {
+      return const [];
+    }
+  }
 
   Future<void> _confirm(
     String transcript,
@@ -61,25 +122,18 @@ class CaptureFlow {
     String locale,
   ) async {
     final currency = ref.read(currencyCodeProvider);
-    final parties = await ref.read(ledgerRepositoryProvider).parties();
-    final names = [for (final p in parties) p.name];
+    final names = await _partyNames();
+    final request = _request(transcript, locale, currency, names);
 
     List<EntryDraft> drafts;
+    var offline = false;
     try {
-      final result = await ref
-          .read(entryParserProvider)
-          .parse(
-            ParseRequest(
-              transcript: transcript,
-              locale: locale,
-              currency: currency,
-              knownParties: names,
-            ),
-          );
-      drafts = [
-        for (final parsed in result.entries)
-          EntryDraft.fromParsed(parsed, (v) => Money.toMinor(v, currency)),
-      ];
+      final result = await ref.read(entryParserProvider).parse(request);
+      drafts = draftsFrom(result, currency);
+    } on ParserUnavailable {
+      // Offline: show the on-phone guess; the owner can keep it for later.
+      offline = true;
+      drafts = await _localDrafts(request);
     } on Exception {
       // The owner can still fill the entry in by hand.
       drafts = const [];
@@ -93,6 +147,7 @@ class CaptureFlow {
         locale: locale,
         drafts: drafts,
         partyNames: names,
+        offline: offline,
       ),
     );
   }

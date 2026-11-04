@@ -40,6 +40,29 @@ class Entries extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// What the owner said while the parser could not be reached. Parsed
+/// automatically when the phone is back online, then waits for the owner
+/// to check it. Never counted in any total.
+@DataClassName('PendingRow')
+class PendingParses extends Table {
+  TextColumn get id => text()();
+  TextColumn get transcript => text()();
+  TextColumn get source => text().map(const EntrySourceConverter())();
+  TextColumn get locale => text()();
+  TextColumn get currency => text().withLength(min: 3, max: 3)();
+  DateTimeColumn get occurredAt => dateTime()();
+  DateTimeColumn get createdAt => dateTime()();
+
+  /// Parser result in the contract's JSON shape; null until parsed.
+  TextColumn get parsedJson => text().nullable()();
+
+  /// Failed parse attempts (not counting "no internet").
+  IntColumn get attempts => integer().withDefault(const Constant(0))();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Stores enums by their contract names ("credit_given"), not Dart names,
 /// so renaming a Dart enum never breaks saved data.
 class EntryTypeConverter extends TypeConverter<EntryType, String> {

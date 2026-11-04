@@ -34,8 +34,14 @@ final ledgerRepositoryProvider = Provider<LedgerRepository>(
   (ref) => DriftLedgerRepository(ref.watch(databaseProvider)),
 );
 
-/// The local rule-based parser until the proxy exists (week 3).
+/// The local rule-based parser until the proxy exists (week 3). From then
+/// on this is the online parser, which throws [ParserUnavailable] offline.
 final entryParserProvider = Provider<EntryParser>(
+  (ref) => ref.watch(localParserProvider),
+);
+
+/// The on-phone fallback, used offline so the owner can finish by hand.
+final localParserProvider = Provider<EntryParser>(
   (ref) => const LocalEntryParser(),
 );
 

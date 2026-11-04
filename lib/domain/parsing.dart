@@ -86,6 +86,17 @@ class ParseResult {
   final String unparsedText;
 }
 
+/// The parser could not be reached (no internet, server down). The entry
+/// can still be finished by hand or kept to check later.
+class ParserUnavailable implements Exception {
+  const ParserUnavailable([this.reason]);
+
+  final String? reason;
+
+  @override
+  String toString() => 'ParserUnavailable($reason)';
+}
+
 /// Turns a transcript into entries. The online implementation calls our
 /// proxy; the local one runs on the phone.
 abstract interface class EntryParser {

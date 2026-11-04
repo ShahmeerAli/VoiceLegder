@@ -1,9 +1,13 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
 import '../../domain/entry.dart';
 import '../../domain/entry_draft.dart';
 import '../../domain/ledger_repository.dart';
+import '../../domain/parsing.dart';
+import '../parser/parser_contract.dart';
 import 'app_database.dart';
 
 class DriftLedgerRepository implements LedgerRepository {
@@ -16,6 +20,7 @@ class DriftLedgerRepository implements LedgerRepository {
 
   $EntriesTable get _entries => _db.entries;
   $PartiesTable get _parties => _db.parties;
+  $PendingParsesTable get _pending => _db.pendingParses;
 
   JoinedSelectStatement<HasResultSet, dynamic> _confirmed(
     Expression<bool>? where,
@@ -171,6 +176,102 @@ class DriftLedgerRepository implements LedgerRepository {
         .into(_parties)
         .insert(PartiesCompanion.insert(id: id, name: name, createdAt: now));
     return id;
+  }
+
+  @override
+  Future<String> savePending(EntryOrigin origin) async {
+    final transcript = origin.rawTranscript;
+    if (transcript == null || transcript.trim().isEmpty) {
+      throw ArgumentError('A pending parse needs a transcript');
+    }
+    final id = _uuid.v4();
+    await _db
+        .into(_pending)
+        .insert(
+          PendingParsesCompanion.insert(
+            id: id,
+            transcript: transcript,
+            source: origin.source,
+            locale: origin.locale,
+            currency: origin.currency,
+            occurredAt: origin.occurredAt,
+            createdAt: _now(),
+          ),
+        );
+    return id;
+  }
+
+  SimpleSelectStatement<$PendingParsesTable, PendingRow> _pendingQuery() =>
+      _db.select(_pending)..orderBy([(p) => OrderingTerm.asc(p.createdAt)]);
+
+  @override
+  Stream<List<PendingParse>> watchPending() =>
+      _pendingQuery().watch().map((rows) => rows.map(_toPending).toList());
+
+  @override
+  Future<List<PendingParse>> pending() async =>
+      (await _pendingQuery().get()).map(_toPending).toList();
+
+  @override
+  Future<void> markParsed(String id, ParseResult result) =>
+      (_db.update(_pending)..where((p) => p.id.equals(id))).write(
+        PendingParsesCompanion(parsedJson: Value(_encode(result))),
+      );
+
+  @override
+  Future<void> markAttempt(String id) => _db.customUpdate(
+    'UPDATE pending_parses SET attempts = attempts + 1 WHERE id = ?',
+    variables: [Variable.withString(id)],
+    updates: {_pending},
+  );
+
+  @override
+  Future<void> deletePending(String id) =>
+      (_db.delete(_pending)..where((p) => p.id.equals(id))).go();
+
+  @override
+  Future<void> restorePending(PendingParse item) => _db
+      .into(_pending)
+      .insertOnConflictUpdate(
+        PendingParsesCompanion.insert(
+          id: item.id,
+          transcript: item.transcript,
+          source: item.origin.source,
+          locale: item.origin.locale,
+          currency: item.origin.currency,
+          occurredAt: item.origin.occurredAt,
+          createdAt: item.createdAt,
+          parsedJson: Value(item.result == null ? null : _encode(item.result!)),
+          attempts: Value(item.attempts),
+        ),
+      );
+
+  static String _encode(ParseResult result) =>
+      jsonEncode(ParserContract.encode(result));
+
+  static PendingParse _toPending(PendingRow row) {
+    ParseResult? result;
+    if (row.parsedJson != null) {
+      try {
+        result = ParserContract.decode(jsonDecode(row.parsedJson!));
+      } on FormatException {
+        // A stored result we can no longer read: parse it again.
+        result = null;
+      }
+    }
+    return PendingParse(
+      id: row.id,
+      origin: EntryOrigin(
+        source: row.source,
+        locale: row.locale,
+        currency: row.currency,
+        rawTranscript: row.transcript,
+        occurredAt: row.occurredAt,
+      ),
+      createdAt: row.createdAt,
+      result: result,
+      attempts: row.attempts,
+    );
   }
 
   @override

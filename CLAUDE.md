@@ -110,6 +110,8 @@ Money is stored as integer minor units plus an ISO 4217 currency code. v1 uses o
 
 **parties**: `id`, `name`, `phone` (nullable), `created_at`
 
+**pending_parses** (schema v2): `id`, `transcript`, `source`, `locale`, `currency`, `occurred_at`, `created_at`, `parsed_json` (nullable, parser-contract JSON), `attempts`. Utterances kept offline; never counted in totals. Entries are always saved as `confirmed`, so `pending_parse` / `needs_review` on `entries` are unused for now.
+
 **Ledger math (pure functions in `domain/`, fully unit-tested)**
 - Customer owes us = sum over their entries of: `sale.amount - sale.paid` + `credit_given.amount` − `payment_received.amount`.
 - Daily sales = sum of `sale.amount`; daily expenses = sum of `expense.amount`; daily cash in = sum of `sale.paid` + `payment_received.amount`; cash out = sum of `expense.paid`.
@@ -120,7 +122,7 @@ Money is stored as integer minor units plus an ISO 4217 currency code. v1 uses o
 1. **Capture:** big mic button, hold or tap to talk. Show the live transcript. Provide a typed-input fallback on the same screen.
 2. **Locale:** the owner picks a speech language in settings. On start, call the recognizer's locale list and only offer locales the device supports. If none match, say so and offer typing.
 3. **Parse (online):** send the transcript to the proxy (section 9). Receive the JSON from section 8. Validate it against the schema before using it.
-4. **Parse (offline):** save a `pending_parse` entry with the raw transcript, show it in the list as "waiting for internet", and parse automatically when online. Also run the tiny local fallback parser that extracts numbers so the owner can finish manually.
+4. **Parse (offline):** when the parser throws `ParserUnavailable`, the confirm card shows the local fallback parser's guess with a "no internet" note. The owner can save it, or tap "Check later when online", which stores the transcript in the `pending_parses` table. The home screen lists these items as "waiting for internet". They are parsed automatically when the phone comes online, then show as "Ready to check" until the owner confirms them.
 5. **Confirm card:** show type, amount, party, item, and paid amount in plain words. One tap to approve, tap any field to edit, swipe to discard. Fields the parser marked uncertain are highlighted. Nothing is saved as `confirmed` without the owner's tap.
 6. **Undo:** every save shows an undo snackbar for 10 seconds; deletions are soft.
 
@@ -308,3 +310,5 @@ Release AABs are built locally. Close other heavy apps first; stop the Gradle da
 - Summary screen: Day or 7 days (ending on the chosen day), with arrows to move back; never goes past today. Shows sales, entry count, cash in, cash out, expenses, cash left (cash in − cash out), and in the 7-day view sales per day as simple bars (no chart package).
 - Home has two quiet buttons under today's card: Customers and Summary.
 - CSV export: Settings > Your data > Export all entries writes `voiceledger-YYYY-MM-DD.csv` (UTF-8 with BOM, CRLF, oldest first) to the app's temp folder and opens the share sheet. Column names stay English and types use contract codes (`credit_given`), so files read the same in any language. Text starting with `= + - @` gets a leading apostrophe so spreadsheets never run it as a formula.
+- Offline queue: a separate `pending_parses` table (schema v2, migration tested from v1) instead of `entries.status`, because the parser can return several entries or none, and type/amount may be unknown. `PendingQueue` (`domain/`) runs at start and whenever `connectivity_plus` reports a network; it stops at the first "no internet". After 3 bad answers, the item becomes "Ready to check" with no drafts, and the owner fills it in by hand. Items keep the time they were said. Swipe removes one, with Undo.
+- The confirm screen hides any leftover message bar when it opens, so the bar never covers Save.
