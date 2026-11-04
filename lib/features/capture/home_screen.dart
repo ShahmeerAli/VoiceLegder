@@ -115,7 +115,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
                       owedMinor: owed,
                     ),
                   ),
-                  const SizedBox(height: AppSpace.xxxl),
+                  const SizedBox(height: AppSpace.md),
+                  _reveals(
+                    2,
+                    PillButton(
+                      label: l10n.customersTitle,
+                      icon: RemixIcons.team_line,
+                      variant: PillVariant.quiet,
+                      compact: true,
+                      expand: true,
+                      onPressed: () => context.push(AppRoutes.customers),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpace.xxl),
                   _reveals(
                     3,
                     Row(

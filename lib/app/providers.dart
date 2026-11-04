@@ -5,6 +5,7 @@ import '../data/db/app_database.dart';
 import '../data/db/drift_ledger_repository.dart';
 import '../data/parser/local_parser.dart';
 import '../data/prefs/settings_store.dart';
+import '../data/share/outbound.dart';
 import '../data/speech/device_speech_service.dart';
 import '../data/speech/speech_service.dart';
 import '../domain/ledger_repository.dart';
@@ -38,3 +39,6 @@ final entryParserProvider = Provider<EntryParser>(
 final speechServiceProvider = Provider<SpeechService>(
   (ref) => DeviceSpeechService(),
 );
+
+/// WhatsApp links and the share sheet. Tests override this with a fake.
+final outboundProvider = Provider<Outbound>((ref) => const DeviceOutbound());

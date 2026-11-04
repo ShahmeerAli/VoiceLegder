@@ -75,6 +75,43 @@ class DriftLedgerRepository implements LedgerRepository {
   }
 
   @override
+  Stream<List<Party>> watchParties() =>
+      (_db.select(_parties)..orderBy([(p) => OrderingTerm.asc(p.name)]))
+          .watch()
+          .map((rows) => rows.map(_toParty).toList());
+
+  @override
+  Future<void> updateParty(
+    String id, {
+    required String name,
+    String? phone,
+  }) async {
+    final clean = name.trim();
+    if (clean.isEmpty) throw ArgumentError.value(name, 'name');
+    final cleanPhone = phone?.trim();
+    await _db.transaction(() async {
+      final clash =
+          await (_db.select(_parties)
+                ..where(
+                  (p) =>
+                      p.name.lower().equals(clean.toLowerCase()) &
+                      p.id.equals(id).not(),
+                )
+                ..limit(1))
+              .getSingleOrNull();
+      if (clash != null) throw DuplicatePartyName(clean);
+      await (_db.update(_parties)..where((p) => p.id.equals(id))).write(
+        PartiesCompanion(
+          name: Value(clean),
+          phone: Value(
+            cleanPhone == null || cleanPhone.isEmpty ? null : cleanPhone,
+          ),
+        ),
+      );
+    });
+  }
+
+  @override
   Future<List<String>> saveDrafts(List<EntryDraft> drafts, EntryOrigin origin) {
     for (final draft in drafts) {
       if (!draft.isReady) {

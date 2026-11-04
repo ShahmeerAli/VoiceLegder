@@ -99,3 +99,56 @@ class DayTotals {
       'DayTotals(sales: $salesMinor, expenses: $expensesMinor, '
       'cashIn: $cashInMinor, cashOut: $cashOutMinor)';
 }
+
+/// One customer with what they owe and when they last had an entry.
+class PartyBalance {
+  const PartyBalance({
+    required this.party,
+    required this.balanceMinor,
+    required this.lastActivity,
+  });
+
+  final Party party;
+
+  /// Positive: the customer owes us. Negative: they paid in advance.
+  final int balanceMinor;
+  final DateTime lastActivity;
+}
+
+/// Customers with their balances: those who owe most first, then the rest
+/// by latest activity. Parties that only appear on expenses (suppliers) are
+/// left out, as are parties with no remaining entries.
+List<PartyBalance> customerBalances(
+  Iterable<Party> parties,
+  Iterable<LedgerEntry> entries,
+) {
+  final balances = <String, int>{};
+  final latest = <String, DateTime>{};
+  for (final entry in entries.where(countsInTotals)) {
+    final id = entry.party?.id;
+    if (id == null || entry.type == EntryType.expense) continue;
+    balances[id] = (balances[id] ?? 0) + owedChange(entry);
+    final last = latest[id];
+    if (last == null || entry.occurredAt.isAfter(last)) {
+      latest[id] = entry.occurredAt;
+    }
+  }
+  final result = [
+    for (final party in parties)
+      if (balances.containsKey(party.id))
+        PartyBalance(
+          party: party,
+          balanceMinor: balances[party.id]!,
+          lastActivity: latest[party.id]!,
+        ),
+  ];
+  result.sort((a, b) {
+    final aOwes = a.balanceMinor > 0, bOwes = b.balanceMinor > 0;
+    if (aOwes != bOwes) return aOwes ? -1 : 1;
+    if (aOwes && a.balanceMinor != b.balanceMinor) {
+      return b.balanceMinor.compareTo(a.balanceMinor);
+    }
+    return b.lastActivity.compareTo(a.lastActivity);
+  });
+  return result;
+}

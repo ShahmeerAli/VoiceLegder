@@ -7,6 +7,8 @@ import '../features/ledger/ledger_screen.dart';
 import '../features/legal/legal_document.dart';
 import '../features/legal/legal_screen.dart';
 import '../features/onboarding/welcome_screen.dart';
+import '../features/parties/customer_screen.dart';
+import '../features/parties/customers_screen.dart';
 import '../features/settings/settings_controller.dart';
 import '../features/settings/settings_screen.dart';
 
@@ -16,6 +18,8 @@ abstract final class AppRoutes {
   static const settings = '/settings';
   static const confirm = '/confirm';
   static const ledger = '/ledger';
+  static const customers = '/customers';
+  static String customer(String id) => '/customers/$id';
   static String legal(LegalDocument doc) => '/legal/${doc.slug}';
 }
 
@@ -48,6 +52,17 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.ledger,
         builder: (context, state) => const LedgerScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.customers,
+        builder: (context, state) => const CustomersScreen(),
+        routes: [
+          GoRoute(
+            path: ':id',
+            builder: (context, state) =>
+                CustomerScreen(partyId: state.pathParameters['id']!),
+          ),
+        ],
       ),
       GoRoute(
         path: '/legal/:doc',

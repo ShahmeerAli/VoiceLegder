@@ -483,5 +483,87 @@
   "speechListUnknown": "This phone doesn't list its speech languages. The app will use the phone's own language.",
   "@speechListUnknown": {
     "description": "Shown when the recognizer reports no languages."
+  },
+  "customersTitle": "Customers",
+  "@customersTitle": {
+    "description": "Title of the customers screen and the link to it."
+  },
+  "noCustomersYet": "No customers yet. When someone buys on credit, they appear here.",
+  "@noCustomersYet": {
+    "description": "Empty customers list."
+  },
+  "searchCustomers": "Search by name",
+  "@searchCustomers": {
+    "description": "Hint in the customer search box."
+  },
+  "customersOweCount": "{count, plural, =0{Nobody owes you money} =1{1 customer owes you} other{{count} customers owe you}}",
+  "@customersOweCount": {
+    "description": "How many customers owe money.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settled": "Settled",
+  "@settled": {
+    "description": "A customer owes nothing."
+  },
+  "paidAheadAmount": "Paid ahead {amount}",
+  "@paidAheadAmount": {
+    "description": "A customer paid more than they owed.",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "owesYou": "Owes you",
+  "@owesYou": {
+    "description": "Label above a customer's balance when they owe money."
+  },
+  "paidAhead": "Paid ahead",
+  "@paidAhead": {
+    "description": "Label above a customer's balance when they paid in advance."
+  },
+  "phoneNumber": "Phone number",
+  "@phoneNumber": {
+    "description": "A customer's phone number."
+  },
+  "addPhone": "Add phone number",
+  "@addPhone": {
+    "description": "Shown when a customer has no phone number."
+  },
+  "phoneHint": "For example: +92 300 1234567",
+  "@phoneHint": {
+    "description": "Hint in the phone number field. Use a local example."
+  },
+  "sendReminder": "Send reminder on WhatsApp",
+  "@sendReminder": {
+    "description": "Button that sends a payment reminder."
+  },
+  "reminderMessage": "Hello {name}, a friendly reminder that your balance with us is {amount}. Thank you!",
+  "@reminderMessage": {
+    "description": "Payment reminder sent to a customer. Keep it polite.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "history": "History",
+  "@history": {
+    "description": "Heading above a customer's past entries."
+  },
+  "changeName": "Change name",
+  "@changeName": {
+    "description": "Button and sheet title to rename a customer."
+  },
+  "nameTaken": "Another customer already has this name.",
+  "@nameTaken": {
+    "description": "Error when renaming to an existing name."
   }
 }

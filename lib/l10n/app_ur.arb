@@ -113,5 +113,21 @@
   "speechLanguage": "بولنے کی زبان",
   "speechAuto": "خودکار",
   "speechAutoHint": "ایپ کی زبان کے مطابق",
-  "speechListUnknown": "یہ فون اپنی زبانوں کی فہرست نہیں دیتا۔ ایپ فون کی اپنی زبان استعمال کرے گی۔"
+  "speechListUnknown": "یہ فون اپنی زبانوں کی فہرست نہیں دیتا۔ ایپ فون کی اپنی زبان استعمال کرے گی۔",
+  "customersTitle": "گاہک",
+  "noCustomersYet": "ابھی کوئی گاہک نہیں۔ جب کوئی ادھار پر خریدے گا تو یہاں نظر آئے گا۔",
+  "searchCustomers": "نام سے تلاش کریں",
+  "customersOweCount": "{count, plural, =0{کسی پر آپ کا ادھار نہیں} =1{ایک گاہک پر آپ کا ادھار ہے} other{{count} گاہکوں پر آپ کا ادھار ہے}}",
+  "settled": "حساب برابر",
+  "paidAheadAmount": "{amount} پیشگی دیے",
+  "owesYou": "آپ کا ادھار",
+  "paidAhead": "پیشگی ادا",
+  "phoneNumber": "فون نمبر",
+  "addPhone": "فون نمبر شامل کریں",
+  "phoneHint": "مثال: 0300 1234567",
+  "sendReminder": "واٹس ایپ پر یاد دہانی بھیجیں",
+  "reminderMessage": "السلام علیکم {name}، یاد دہانی: آپ کے ذمے ہمارا {amount} باقی ہے۔ شکریہ!",
+  "history": "تاریخچہ",
+  "changeName": "نام بدلیں",
+  "nameTaken": "اس نام کا ایک اور گاہک پہلے سے موجود ہے۔"
 }

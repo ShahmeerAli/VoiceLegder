@@ -8,9 +8,12 @@ import 'round_icon_button.dart';
 
 /// Header for inner screens: a large back button and the screen title.
 class AppTopBar extends StatelessWidget {
-  const AppTopBar({super.key, required this.title});
+  const AppTopBar({super.key, required this.title, this.trailing});
 
   final String title;
+
+  /// Optional action at the end, for example an edit button.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +33,10 @@ class AppTopBar extends StatelessWidget {
         ),
         const SizedBox(width: AppSpace.lg),
         Expanded(child: Text(title, style: context.text.headlineSmall)),
+        if (trailing != null) ...[
+          const SizedBox(width: AppSpace.md),
+          trailing!,
+        ],
       ],
     );
   }

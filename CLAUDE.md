@@ -256,9 +256,9 @@ Release AABs are built locally. Close other heavy apps first; stop the Gradle da
 
 ## 18. Open questions for the owner
 
-- Hosting choice for the proxy.
+- ~~Hosting choice for the proxy.~~ Decided 4 Nov 2026: Cloudflare Worker.
 - Free-tier limit and launch prices per region.
-- First launch languages after English and Urdu.
+- First launch languages after English and Urdu. Indonesian chosen as the third (4 Nov 2026); more after that.
 - App name and icon.
 - **Before publishing:** fill `lib/core/config/app_info.dart`: support email (currently empty, which hides the contact line), publisher name (assumed "Pixels Pushed" from the package name), governing law (assumed Pakistan).
 - Have the privacy policy and terms (`assets/legal/`) reviewed, host them publicly for the Play Console URL, and decide whether to translate them (the Urdu app shows the English text with a notice).
@@ -297,3 +297,11 @@ Release AABs are built locally. Close other heavy apps first; stop the Gradle da
 - Today's totals use the phone's local day. The home screen shows the 8 latest entries; "See all" opens the ledger (500 newest, filter by kind, grouped by day). Paging comes later.
 - Swipe an entry to delete (soft delete) with a 10-second Undo; saving also offers Undo. Editing a saved entry is not built yet: delete and re-enter.
 - `build_runner` no longer accepts `--delete-conflicting-outputs`; the command in section 15 is updated.
+
+### Decisions made 4 Nov 2026 (Week 2)
+
+- Owner picked Indonesian as the third UI language and a Cloudflare Worker for the proxy.
+- Customers screen lists parties with a balance, those who owe most first. Parties that only appear on expenses (suppliers) are hidden there.
+- A customer's page has the balance, phone number, rename, "Send reminder on WhatsApp", and quick "Payment received" / "Credit given" buttons that open the confirm screen pre-filled (no transcript).
+- WhatsApp reminder: with a usable phone number, opens `https://wa.me/<number>?text=…`; local numbers ("0300…") get the phone's country calling code (`core/phone.dart`). Without a number, or if the link cannot open, the share sheet opens with the text.
+- Sharing and links go through `Outbound` (`data/share/`), so tests use a fake.

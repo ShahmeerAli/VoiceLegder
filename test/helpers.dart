@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:voiceledger/app/app.dart';
 import 'package:voiceledger/app/providers.dart';
 import 'package:voiceledger/data/db/app_database.dart';
+import 'package:voiceledger/data/share/outbound.dart';
 import 'package:voiceledger/data/speech/speech_service.dart';
 
 /// A fresh in-memory ledger. Streams close at once, so tests leave no
@@ -71,6 +72,32 @@ class FakeSpeechService implements SpeechService {
   Future<void> cancel() async {}
 }
 
+/// Records what the app tried to send to other apps.
+class FakeOutbound implements Outbound {
+  FakeOutbound({this.canOpen = true});
+
+  bool canOpen;
+  final opened = <Uri>[];
+  final sharedTexts = <String>[];
+  final sharedFiles = <String>[];
+
+  @override
+  Future<bool> openExternal(Uri uri) async {
+    opened.add(uri);
+    return canOpen;
+  }
+
+  @override
+  Future<void> shareText(String text) async => sharedTexts.add(text);
+
+  @override
+  Future<void> shareFile(
+    String path, {
+    required String mimeType,
+    String? name,
+  }) async => sharedFiles.add(path);
+}
+
 /// Starts the whole app on a typical 1080x2400 phone.
 Future<SharedPreferences> pumpApp(
   WidgetTester tester, {
@@ -81,6 +108,7 @@ Future<SharedPreferences> pumpApp(
   Map<String, Object> prefs = const {},
   AppDatabase? database,
   SpeechService? speech,
+  Outbound? outbound,
 }) async {
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 2.625;
@@ -112,6 +140,7 @@ Future<SharedPreferences> pumpApp(
         sharedPreferencesProvider.overrideWithValue(shared),
         databaseProvider.overrideWithValue(db),
         speechServiceProvider.overrideWithValue(speech ?? FakeSpeechService()),
+        outboundProvider.overrideWithValue(outbound ?? FakeOutbound()),
       ],
       child: const VoiceLedgerApp(),
     ),

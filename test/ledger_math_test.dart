@@ -122,4 +122,31 @@ void main() {
       );
     });
   });
+
+  group('customerBalances', () {
+    final supplier = Party(id: 'sup', name: 'Wholesaler', createdAt: _t);
+    final bilal = Party(id: 'bilal', name: 'Bilal', createdAt: _t);
+
+    test('owing customers first, most owed first; suppliers left out', () {
+      final result = customerBalances(
+        [_ali, bilal, _sara, supplier],
+        [
+          entry(EntryType.creditGiven, 300, party: _ali),
+          entry(EntryType.sale, 1000, paid: 0, party: _sara),
+          entry(EntryType.paymentReceived, 50, party: bilal),
+          entry(EntryType.expense, 2000, party: supplier),
+        ],
+      );
+      expect([for (final b in result) b.party.name], ['Sara', 'Ali', 'Bilal']);
+      expect([for (final b in result) b.balanceMinor], [1000, 300, -50]);
+    });
+
+    test('deleted entries do not count', () {
+      final result = customerBalances(
+        [_ali],
+        [entry(EntryType.creditGiven, 300, party: _ali, deleted: true)],
+      );
+      expect(result, isEmpty);
+    });
+  });
 }

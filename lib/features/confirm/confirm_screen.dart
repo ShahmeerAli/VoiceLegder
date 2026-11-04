@@ -18,14 +18,16 @@ import 'widgets/heard_card.dart';
 /// What the capture flow hands to the confirm screen.
 class ConfirmArgs {
   const ConfirmArgs({
-    required this.transcript,
+    this.transcript,
     required this.source,
     required this.locale,
     required this.drafts,
     this.partyNames = const [],
   });
 
-  final String transcript;
+  /// What the owner said or typed. Null when an entry is started from a
+  /// button, for example "Payment received" on a customer's page.
+  final String? transcript;
   final EntrySource source;
   final String locale;
   final List<EntryDraft> drafts;
@@ -157,11 +159,13 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
                     AppSpace.xl,
                   ),
                   children: [
-                    HeardCard(
-                      transcript: widget.args.transcript,
-                      typed: widget.args.source == EntrySource.typed,
-                    ),
-                    const SizedBox(height: AppSpace.lg),
+                    if (widget.args.transcript != null) ...[
+                      HeardCard(
+                        transcript: widget.args.transcript!,
+                        typed: widget.args.source == EntrySource.typed,
+                      ),
+                      const SizedBox(height: AppSpace.lg),
+                    ],
                     if (_slots.isEmpty)
                       Padding(
                         padding: const EdgeInsets.symmetric(

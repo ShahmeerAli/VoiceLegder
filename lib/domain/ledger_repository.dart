@@ -33,6 +33,13 @@ abstract interface class LedgerRepository {
 
   Future<List<Party>> parties();
 
+  /// All parties, sorted by name.
+  Stream<List<Party>> watchParties();
+
+  /// Renames a party and sets or clears its phone number. Throws
+  /// [DuplicatePartyName] if another party already has [name].
+  Future<void> updateParty(String id, {required String name, String? phone});
+
   /// Saves the drafts as confirmed entries and returns their ids.
   /// Customers are matched by name (ignoring case) or created.
   Future<List<String>> saveDrafts(List<EntryDraft> drafts, EntryOrigin origin);
@@ -41,4 +48,14 @@ abstract interface class LedgerRepository {
   Future<void> softDelete(List<String> ids);
 
   Future<void> restore(List<String> ids);
+}
+
+/// Another customer already uses this name (ignoring case).
+class DuplicatePartyName implements Exception {
+  const DuplicatePartyName(this.name);
+
+  final String name;
+
+  @override
+  String toString() => 'DuplicatePartyName($name)';
 }

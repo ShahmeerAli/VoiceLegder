@@ -144,4 +144,37 @@ void main() {
       ),
     );
   });
+
+  test(
+    'renames a customer and sets a phone; duplicate names are refused',
+    () async {
+      await repo.saveDrafts([
+        const EntryDraft(
+          type: EntryType.creditGiven,
+          amountMinor: 1,
+          partyName: 'Ali',
+        ),
+        const EntryDraft(
+          type: EntryType.creditGiven,
+          amountMinor: 1,
+          partyName: 'Sara',
+        ),
+      ], origin());
+      final ali = (await repo.parties()).firstWhere((p) => p.name == 'Ali');
+
+      await repo.updateParty(ali.id, name: ' Ali Khan ', phone: '0300 1234567');
+      var parties = await repo.watchParties().first;
+      expect(parties.first.name, 'Ali Khan');
+      expect(parties.first.phone, '0300 1234567');
+
+      await repo.updateParty(ali.id, name: 'Ali Khan', phone: '');
+      parties = await repo.watchParties().first;
+      expect(parties.first.phone, isNull);
+
+      expect(
+        () => repo.updateParty(ali.id, name: 'sara'),
+        throwsA(isA<DuplicatePartyName>()),
+      );
+    },
+  );
 }
