@@ -34,11 +34,10 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
         child: CustomScrollView(
           slivers: [
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.screen,
-                AppSpace.lg,
-                AppSpace.screen,
-                AppSpace.md,
+              padding: AppLayout.page(
+                context,
+                top: AppSpace.lg,
+                bottom: AppSpace.md,
               ),
               sliver: SliverToBoxAdapter(
                 child: AppTopBar(title: l10n.allEntries),
@@ -47,8 +46,8 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
             SliverToBoxAdapter(
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSpace.screen,
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppLayout.gutter(context),
                 ),
                 child: Row(
                   children: [
@@ -79,11 +78,10 @@ class _LedgerScreenState extends ConsumerState<LedgerScreen> {
                 ),
               ),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.screen,
-                AppSpace.lg,
-                AppSpace.screen,
-                AppSpace.xxl,
+              padding: AppLayout.page(
+                context,
+                top: AppSpace.lg,
+                bottom: AppSpace.xxl,
               ),
               sliver: SliverList.builder(
                 itemCount: days.length,

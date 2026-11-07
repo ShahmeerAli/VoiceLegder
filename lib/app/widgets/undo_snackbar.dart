@@ -25,12 +25,15 @@ void showUndoSnackBar(
         behavior: SnackBarBehavior.floating,
         backgroundColor: colors.heroSurface,
         shape: const StadiumBorder(),
-        margin: const EdgeInsets.fromLTRB(
-          AppSpace.lg,
-          0,
-          AppSpace.lg,
-          AppSpace.lg,
-        ),
+        width: _barWidth(context),
+        margin: _barWidth(context) == null
+            ? const EdgeInsets.fromLTRB(
+                AppSpace.lg,
+                0,
+                AppSpace.lg,
+                AppSpace.lg,
+              )
+            : null,
         content: Text(
           message,
           style: context.text.bodyMedium?.copyWith(color: colors.onHero),
@@ -52,6 +55,7 @@ void showMessage(BuildContext context, String message) {
     ..showSnackBar(
       SnackBar(
         behavior: SnackBarBehavior.floating,
+        width: _barWidth(context),
         backgroundColor: colors.heroSurface,
         shape: const StadiumBorder(),
         content: Text(
@@ -61,3 +65,10 @@ void showMessage(BuildContext context, String message) {
       ),
     );
 }
+
+/// On wide screens a message bar keeps the content column's width instead
+/// of stretching across the screen. Null means "use the side margins".
+double? _barWidth(BuildContext context) =>
+    AppLayout.usableWidth(context) > AppLayout.column + 2 * AppSpace.lg
+    ? AppLayout.column
+    : null;

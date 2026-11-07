@@ -197,21 +197,19 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.screen,
-                  AppSpace.lg,
-                  AppSpace.screen,
-                  AppSpace.sm,
+                padding: AppLayout.page(
+                  context,
+                  top: AppSpace.lg,
+                  bottom: AppSpace.sm,
                 ),
                 child: AppTopBar(title: l10n.confirmTitle),
               ),
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpace.screen,
-                    AppSpace.md,
-                    AppSpace.screen,
-                    AppSpace.xl,
+                  padding: AppLayout.page(
+                    context,
+                    top: AppSpace.md,
+                    bottom: AppSpace.xl,
                   ),
                   children: [
                     if (widget.args.offline) ...[
@@ -265,11 +263,10 @@ class _ConfirmScreenState extends ConsumerState<ConfirmScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.screen,
-                  AppSpace.sm,
-                  AppSpace.screen,
-                  AppSpace.md,
+                padding: AppLayout.page(
+                  context,
+                  top: AppSpace.sm,
+                  bottom: AppSpace.md,
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,

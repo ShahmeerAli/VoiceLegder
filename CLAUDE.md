@@ -209,7 +209,8 @@ A thin serverless function. Pick a host with a simple free tier (for example a C
 
 - All colours come from `lib/app/theme/app_colors.dart`. Read them in widgets with `context.colors.<name>`. Never write `Color(...)` or `Colors.*` in feature code; add a semantic colour to `AppColors` instead (light and dark values).
 - Text styles: `context.text.*` (Material) and `context.textStyles.amountHero / amount / eyebrow`. Spacing, radii, sizes and motion come from `app_tokens.dart` (`AppSpace`, `AppRadius`, `AppSize`, `AppMotion`).
-- Shared building blocks live in `lib/app/widgets/`: `BezelCard` (layered card), `PillButton` (icon in its own circle), `MicButton`, `EyebrowTag`, `AmountText`, `StaggeredReveal`, `PressScale`.
+- Shared building blocks live in `lib/app/widgets/`: `BezelCard` (layered card), `PillButton` (icon in its own circle), `MicButton`, `EyebrowTag`, `AmountText`, `StaggeredReveal`, `PressScale`, `AppLogo`.
+- Screen widths come from `AppLayout` (`app_layout.dart`): scroll views and footers use `AppLayout.page(context, ...)` so content stays in a centred column (max 640) on tablets and computers. Never hardcode `AppSpace.screen` side padding in a screen.
 - Motion is transform and opacity only, with one controller per screen, and turns off when the phone asks for reduced motion. No blur effects.
 - Never letter-space Urdu text; it breaks the joined letters.
 
@@ -232,6 +233,7 @@ A thin serverless function. Pick a host with a simple free tier (for example a C
 flutter doctor
 flutter pub get
 dart run build_runner build                                # drift code generation (after a schema change)
+flutter test tool/generate_icons_test.dart                 # redraw launcher/splash/store icons after a logo change
 flutter analyze
 flutter test
 flutter run -d <android-device-id>                         # physical phone over USB
@@ -314,3 +316,10 @@ Release AABs are built locally. Close other heavy apps first; stop the Gradle da
 - The confirm screen hides any leftover message bar when it opens, so the bar never covers Save.
 - Indonesian UI (`lib/l10n/app_id.arb`) is a first draft and needs a native speaker review. Wording choices: "Kasbon" for credit given, "Piutang" for owed to you, "Lunas" for settled. Legal pages show English with the notice.
 - The welcome screen's language switch now sits on its own line (scaled down if needed), so three or more names fit on small phones.
+
+### Decisions made 4 Nov 2026 (before Week 3)
+
+- Logo: a microphone whose grille lines are ledger lines, standing on a brass double rule (the line drawn under a total). Ivory on the emerald tile. No letters, so it survives a name change. Drawn in code (`LogoPainter` in `lib/app/widgets/app_logo.dart`); `tool/generate_icons_test.dart` writes the launcher icons (legacy, adaptive, Android 13 themed), the Android 7-11 splash logo and `docs/store/icon-512.png`. Never edit those PNGs by hand.
+- The logo shows on the welcome screen and at the bottom of Settings. Android 12+ splash shows the launcher icon on emerald.
+- Large screens: "PCs" means Chromebooks, Android tablets, foldables and Android desktop windows; still Android only (no Windows/web build). Content is a centred column up to 640 wide; from 840 wide the home screen splits into two panes (today, buttons and mic on one side; offline items and latest entries on the other). Message bars keep the column width. Orientation is not locked (Android 16 ignores locks on large screens anyway).
+- `test/layout_test.dart` opens every screen at five window sizes (small phone to computer) plus Urdu with large text, and fails on any overflow.

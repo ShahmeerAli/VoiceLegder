@@ -91,6 +91,163 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
         if (!hidden.contains(p.id)) p,
     ];
 
+    final overview = <Widget>[
+      _reveals(
+        0,
+        Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: EyebrowTag(text: date),
+              ),
+            ),
+            const SizedBox(width: AppSpace.md),
+            RoundIconButton(
+              icon: RemixIcons.settings_3_line,
+              tooltip: l10n.settingsTitle,
+              onPressed: () => context.push(AppRoutes.settings),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: AppSpace.lg),
+      _reveals(1, Text(l10n.homeHeadline, style: context.text.headlineLarge)),
+      const SizedBox(height: AppSpace.xl),
+      _reveals(
+        2,
+        TodayCard(
+          currencyCode: currency,
+          salesMinor: totals.salesMinor,
+          cashInMinor: totals.cashInMinor,
+          expensesMinor: totals.expensesMinor,
+          owedMinor: owed,
+        ),
+      ),
+      const SizedBox(height: AppSpace.md),
+      _reveals(
+        2,
+        Row(
+          children: [
+            Expanded(
+              child: PillButton(
+                label: l10n.customersTitle,
+                icon: RemixIcons.team_line,
+                variant: PillVariant.quiet,
+                compact: true,
+                expand: true,
+                onPressed: () => context.push(AppRoutes.customers),
+              ),
+            ),
+            const SizedBox(width: AppSpace.md),
+            Expanded(
+              child: PillButton(
+                label: l10n.summaryTitle,
+                icon: RemixIcons.bar_chart_2_line,
+                variant: PillVariant.quiet,
+                compact: true,
+                expand: true,
+                onPressed: () => context.push(AppRoutes.summary),
+              ),
+            ),
+          ],
+        ),
+      ),
+    ];
+
+    final activity = <Widget>[
+      if (pending.isNotEmpty) ...[
+        Text(l10n.saidOffline, style: context.text.titleLarge),
+        const SizedBox(height: AppSpace.lg),
+        PendingCard(
+          items: pending,
+          onOpen: flow.openPending,
+          onDelete: (p) => _deletePending(p),
+        ),
+        const SizedBox(height: AppSpace.xxl),
+      ],
+      _reveals(
+        3,
+        Row(
+          children: [
+            Expanded(
+              child: Text(l10n.latestEntries, style: context.text.titleLarge),
+            ),
+            if (entries.isNotEmpty)
+              TextButton(
+                onPressed: () => context.push(AppRoutes.ledger),
+                child: Text(l10n.seeAll),
+              ),
+          ],
+        ),
+      ),
+      const SizedBox(height: AppSpace.lg),
+      _reveals(
+        4,
+        // The empty card also covers the first, very short load.
+        entries.isEmpty
+            ? const EmptyLedger()
+            : EntryGroup(
+                entries: entries,
+                onDelete: (e) => deleteEntry(context, ref, e),
+              ),
+      ),
+    ];
+
+    // The dock is a little wider than the content column, like a tray.
+    Widget dock(double side) => _reveals(
+      5,
+      SafeArea(
+        top: false,
+        minimum: const EdgeInsets.only(bottom: AppSpace.md),
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: side),
+          child: CaptureDock(onSpeak: flow.speak, onType: flow.type),
+        ),
+      ),
+    );
+    const trayOverhang = AppSpace.screen - AppSpace.md;
+
+    if (AppLayout.isExpanded(context)) {
+      // Tablets and computers: today and the mic on one side, the latest
+      // entries on the other, so neither stretches across the screen.
+      const top = EdgeInsets.only(top: AppSpace.xl, bottom: AppSpace.xxl);
+      return Scaffold(
+        body: SafeArea(
+          bottom: false,
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: AppLayout.twoPane),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.xxl),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      flex: 5,
+                      child: Column(
+                        children: [
+                          Expanded(
+                            child: ListView(padding: top, children: overview),
+                          ),
+                          dock(0),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpace.xxl),
+                    Expanded(
+                      flex: 6,
+                      child: ListView(padding: top, children: activity),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       body: SafeArea(
         bottom: false,
@@ -98,131 +255,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen>
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.screen,
-                  AppSpace.xl,
-                  AppSpace.screen,
-                  AppSpace.xxl,
+                padding: AppLayout.page(
+                  context,
+                  top: AppSpace.xl,
+                  bottom: AppSpace.xxl,
                 ),
                 children: [
-                  _reveals(
-                    0,
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Align(
-                            alignment: AlignmentDirectional.centerStart,
-                            child: EyebrowTag(text: date),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpace.md),
-                        RoundIconButton(
-                          icon: RemixIcons.settings_3_line,
-                          tooltip: l10n.settingsTitle,
-                          onPressed: () => context.push(AppRoutes.settings),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.lg),
-                  _reveals(
-                    1,
-                    Text(l10n.homeHeadline, style: context.text.headlineLarge),
-                  ),
-                  const SizedBox(height: AppSpace.xl),
-                  _reveals(
-                    2,
-                    TodayCard(
-                      currencyCode: currency,
-                      salesMinor: totals.salesMinor,
-                      cashInMinor: totals.cashInMinor,
-                      expensesMinor: totals.expensesMinor,
-                      owedMinor: owed,
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.md),
-                  _reveals(
-                    2,
-                    Row(
-                      children: [
-                        Expanded(
-                          child: PillButton(
-                            label: l10n.customersTitle,
-                            icon: RemixIcons.team_line,
-                            variant: PillVariant.quiet,
-                            compact: true,
-                            expand: true,
-                            onPressed: () => context.push(AppRoutes.customers),
-                          ),
-                        ),
-                        const SizedBox(width: AppSpace.md),
-                        Expanded(
-                          child: PillButton(
-                            label: l10n.summaryTitle,
-                            icon: RemixIcons.bar_chart_2_line,
-                            variant: PillVariant.quiet,
-                            compact: true,
-                            expand: true,
-                            onPressed: () => context.push(AppRoutes.summary),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                  ...overview,
                   const SizedBox(height: AppSpace.xxl),
-                  if (pending.isNotEmpty) ...[
-                    Text(l10n.saidOffline, style: context.text.titleLarge),
-                    const SizedBox(height: AppSpace.lg),
-                    PendingCard(
-                      items: pending,
-                      onOpen: flow.openPending,
-                      onDelete: (p) => _deletePending(p),
-                    ),
-                    const SizedBox(height: AppSpace.xxl),
-                  ],
-                  _reveals(
-                    3,
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            l10n.latestEntries,
-                            style: context.text.titleLarge,
-                          ),
-                        ),
-                        if (entries.isNotEmpty)
-                          TextButton(
-                            onPressed: () => context.push(AppRoutes.ledger),
-                            child: Text(l10n.seeAll),
-                          ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppSpace.lg),
-                  _reveals(
-                    4,
-                    // The empty card also covers the first, very short load.
-                    entries.isEmpty
-                        ? const EmptyLedger()
-                        : EntryGroup(
-                            entries: entries,
-                            onDelete: (e) => deleteEntry(context, ref, e),
-                          ),
-                  ),
+                  ...activity,
                 ],
               ),
             ),
-            _reveals(
-              5,
-              SafeArea(
-                top: false,
-                minimum: const EdgeInsets.only(bottom: AppSpace.md),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpace.md),
-                  child: CaptureDock(onSpeak: flow.speak, onType: flow.type),
-                ),
-              ),
-            ),
+            dock(AppLayout.gutter(context) - trayOverhang),
           ],
         ),
       ),

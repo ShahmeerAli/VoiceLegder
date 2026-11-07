@@ -31,11 +31,10 @@ class WelcomeScreen extends ConsumerWidget {
           children: [
             Expanded(
               child: ListView(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpace.screen,
-                  AppSpace.xxl,
-                  AppSpace.screen,
-                  AppSpace.xl,
+                padding: AppLayout.page(
+                  context,
+                  top: AppSpace.xxl,
+                  bottom: AppSpace.xl,
                 ),
                 children: [
                   // Language comes first, before any text the owner may
@@ -60,7 +59,7 @@ class WelcomeScreen extends ConsumerWidget {
                   const SizedBox(height: AppSpace.xl),
                   const Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: _BrandMark(),
+                    child: AppLogo(),
                   ),
                   const SizedBox(height: AppSpace.xl),
                   Align(
@@ -114,11 +113,10 @@ class WelcomeScreen extends ConsumerWidget {
             // Hairline so scrolled text never looks like part of the footer.
             Divider(height: 1, color: colors.hairline),
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppSpace.screen,
-                AppSpace.md,
-                AppSpace.screen,
-                AppSpace.lg,
+              padding: AppLayout.page(
+                context,
+                top: AppSpace.md,
+                bottom: AppSpace.lg,
               ),
               child: Column(
                 children: [
@@ -164,33 +162,6 @@ class WelcomeScreen extends ConsumerWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _BrandMark extends StatelessWidget {
-  const _BrandMark();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return ExcludeSemantics(
-      child: Container(
-        padding: const EdgeInsets.all(AppSpace.xs),
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(color: colors.accent.withValues(alpha: 0.6)),
-        ),
-        child: Container(
-          width: 56,
-          height: 56,
-          decoration: BoxDecoration(
-            color: colors.brand,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(RemixIcons.mic_fill, color: colors.onBrand, size: 24),
         ),
       ),
     );
